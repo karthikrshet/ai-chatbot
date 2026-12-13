@@ -1,0 +1,14 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #0f172a; }
+.page { max-width: 960px; margin: 0 auto; padding: 72px 24px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; background: #eef2ff; color: #4338ca; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+h1 { display: flex; align-items: center; gap: 14px; font-size: clamp(32px, 5vw, 52px); letter-spacing: -0.02em; margin: 18px 0 12px; }
+h1 svg { color: #4f46e5; }
+.hero p { font-size: 18px; color: #475569; line-height: 1.6; max-width: 640px; }
+code { background: #e2e8f0; padding: 2px 6px; border-radius: 6px; font-size: 0.9em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 40px 0; }
+.card { display: flex; flex-direction: column; gap: 8px; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; cursor: pointer; font: inherit; color: inherit; transition: border-color 0.15s, transform 0.15s; }
+.card:hover { border-color: #4f46e5; transform: translateY(-2px); }
+.card svg { color: #4f46e5; }
+.card span { color: #64748b; font-size: 14px; }
+.cta { display: inline-flex; align-items: center; gap: 10px; background: #4f46e5; color: #fff; border: 0; border-radius: 999px; padding: 14px 24px; font: 600 16px/1 inherit; cursor: pointer; }
