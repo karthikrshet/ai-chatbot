@@ -1,0 +1,176 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+/**
+ * Minimal .env loader (no dependency). Existing environment variables win.
+ */
+function loadDotEnv(file = path.join(process.cwd(), '.env')) {
+  if (!fs.existsSync(file)) return;
+  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq === -1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    let value = trimmed.slice(eq + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    if (!(key in process.env)) process.env[key] = value;
+  }
+}
+
+const DEFAULT_MODELS = {
+  openai: 'gpt-4o-mini',
+  anthropic: 'claude-haiku-4-5',
+  ollama: 'llama3.2',
+  mock: 'mock',
+};
+
+const DEFAULT_BASE_URLS = {
+  openai: 'https://api.openai.com/v1',
+  anthropic: 'https://api.anthropic.com',
+  ollama: 'http://localhost:11434/v1',
+};
+
+function int(value, fallback) {
+  const n = Number.parseInt(value, 10);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function list(value) {
+  return String(value || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function bool(value, fallback) {
+  if (value === undefined || value === '') return fallback;
+  return ['1', 'true', 'yes', 'on'].includes(String(value).toLowerCase());
+}
+
+/**
+ * Build the runtime configuration. Accepts overrides so tests can create
+ * isolated apps without touching process.env.
+ */
+function loadConfig(overrides = {}) {
+  loadDotEnv();
+  const env = { ...process.env, ...overrides.env };
+
+  const provider = (env.LLM_PROVIDER || 'mock').toLowerCase();
+
+  const config = {
+    port: int(env.PORT, 8787),
+    host: env.HOST || '0.0.0.0',
+    trustProxy: int(env.TRUST_PROXY, 0),
+    env: env.NODE_ENV || 'development',
+
+    bot: {
+      name: env.BOT_NAME || 'SiteSage',
+      siteName: env.SITE_NAME || 'our website',
+      // Extra owner-provided guidance appended to the system prompt.
+      persona: env.BOT_PERSONA || 'friendly, concise and professional',
+      fallback:
+        env.BOT_FALLBACK ||
+        "I couldn't find that in our content. Please contact us and a human will help.",
+      language: env.BOT_LANGUAGE || 'the same language the user writes in',
+    },
+
+    content: {
+      dir: path.resolve(env.CONTENT_DIR || path.join(__dirname, '..', 'content')),
+      chunkSize: int(env.CHUNK_SIZE, 900),
+      chunkOverlap: int(env.CHUNK_OVERLAP, 150),
+      topK: int(env.TOP_K, 4),
+      minScore: Number(env.MIN_SCORE || 0.5),
+    },
+
+    llm: {
+      provider,
+      apiKey: env.LLM_API_KEY || env.OPENAI_API_KEY || env.ANTHROPIC_API_KEY || '',
+      model: env.LLM_MODEL || DEFAULT_MODELS[provider] || 'mock',
+      baseUrl: env.LLM_BASE_URL || DEFAULT_BASE_URLS[provider] || '',
+      maxTokens: int(env.LLM_MAX_TOKENS, 600),
+      temperature: Number(env.LLM_TEMPERATURE || 0.2),
+      timeoutMs: int(env.LLM_TIMEOUT_MS, 30000),
+      // Word delay for the offline mock provider (demo typing effect).
+      mockDelayMs: int(env.MOCK_DELAY_MS, 12),
+    },
+
+    security: {
+      allowedOrigins: list(env.ALLOWED_ORIGINS),
+      maxMessageChars: int(env.MAX_MESSAGE_CHARS, 1000),
+      maxHistory: int(env.MAX_HISTORY, 8),
+      rateLimitWindowMs: int(env.RATE_LIMIT_WINDOW_MS, 60_000),
+      rateLimitMax: int(env.RATE_LIMIT_MAX, 20),
+      // block = refuse suspicious messages, flag = log only
+      injectionMode: (env.INJECTION_MODE || 'block').toLowerCase(),
+      injectionThreshold: Number(env.INJECTION_THRESHOLD || 0.7),
+      // Secret used to sign assistant turns so clients cannot forge history.
+      historySecret: env.HISTORY_SECRET || crypto.randomBytes(32).toString('hex'),
+      historySecretProvided: Boolean(env.HISTORY_SECRET),
+      adminToken: env.ADMIN_TOKEN || '',
+    },
+
+    crawl: {
+      // Website to crawl automatically (e.g. https://www.example.com). Optional.
+      url: env.CRAWL_URL || '',
+      maxPages: int(env.CRAWL_MAX_PAGES, 50),
+      delayMs: int(env.CRAWL_DELAY_MS, 500),
+      // Re-crawl every N hours while the server runs (0 = only at startup).
+      intervalHours: Number(env.CRAWL_INTERVAL_HOURS || 24),
+      include: list(env.CRAWL_INCLUDE),
+      exclude: list(env.CRAWL_EXCLUDE),
+      // Only for local development: allow crawling localhost / private IPs.
+      allowPrivate: bool(env.CRAWL_ALLOW_PRIVATE, false),
+      outDir: path.resolve(env.CRAWL_OUT_DIR || path.join(env.CONTENT_DIR || path.join(__dirname, '..', 'content'), '_crawled')),
+    },
+
+    logging: {
+      level: env.LOG_LEVEL || 'info',
+      logMessages: bool(env.LOG_MESSAGES, false),
+    },
+  };
+
+  return deepMerge(config, overrides.config || {});
+}
+
+function deepMerge(target, source) {
+  for (const [key, value] of Object.entries(source)) {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      target[key] = deepMerge(target[key] || {}, value);
+    } else {
+      target[key] = value;
+    }
+  }
+  return target;
+}
+
+function validateConfig(config) {
+  const errors = [];
+  if (!['mock', 'openai', 'anthropic', 'ollama'].includes(config.llm.provider)) {
+    errors.push(`Unknown LLM_PROVIDER "${config.llm.provider}" (use mock, openai, anthropic or ollama)`);
+  }
+  if (['openai', 'anthropic'].includes(config.llm.provider) && !config.llm.apiKey) {
+    errors.push(`LLM_API_KEY is required for provider "${config.llm.provider}"`);
+  }
+  if (!['block', 'flag'].includes(config.security.injectionMode)) {
+    errors.push('INJECTION_MODE must be "block" or "flag"');
+  }
+  if (config.env === 'production' && config.security.allowedOrigins.length === 0) {
+    errors.push('ALLOWED_ORIGINS must be set in production (comma-separated list of your site origins)');
+  }
+  if (config.crawl.url && !/^https?:\/\//i.test(config.crawl.url)) {
+    errors.push('CRAWL_URL must start with http:// or https://');
+  }
+  if (config.env === 'production' && !config.security.historySecretProvided) {
+    errors.push('HISTORY_SECRET must be set in production (openssl rand -hex 32)');
+  }
+  return errors;
+}
+
+module.exports = { loadConfig, validateConfig, loadDotEnv };
