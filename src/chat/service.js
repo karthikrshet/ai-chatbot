@@ -91,9 +91,14 @@ function createChatService({ config, provider, getIndex, logger }) {
         logger.warn('output blocked: system prompt leak', { requestId });
         return finish(refusalText(config), { blocked: true, reason: 'output_leak' });
       }
-      if (onToken && raw.length - HOLD_BACK > emitted) {
-        onToken(raw.slice(emitted, raw.length - HOLD_BACK));
-        emitted = raw.length - HOLD_BACK;
+      if (onToken) {
+        // Emit up to the last whitespace before the hold-back window so the
+        // widget's typing effect never shows half words.
+        const end = raw.lastIndexOf(' ', raw.length - HOLD_BACK);
+        if (end > emitted) {
+          onToken(raw.slice(emitted, end + 1));
+          emitted = end + 1;
+        }
       }
     }
 
