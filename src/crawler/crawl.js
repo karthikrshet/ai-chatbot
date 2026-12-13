@@ -163,6 +163,7 @@ async function crawlSite(startUrl, opts = {}) {
 
   const pages = [];
   const errors = [];
+  const done = new Set(); // final URLs after redirects
 
   const allowedPath = (u) => {
     const { pathname } = new URL(u);
@@ -178,6 +179,8 @@ async function crawlSite(startUrl, opts = {}) {
     try {
       const res = await safeFetch(url, { allowPrivate });
       if (new URL(res.url).origin !== origin) continue; // redirected off-site
+      if (done.has(res.url)) continue; // redirect to a page we already have
+      done.add(res.url);
       if (res.status !== 200 || !/text\/html|application\/xhtml/i.test(res.contentType)) continue;
       if (/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(res.text)) continue;
 
