@@ -1,0 +1,18 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+coverage/
+dist/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+# Pages downloaded by the crawler (re-created by `npm run crawl`)
+content/_crawled/
+content/_crawled.tmp-*
+docs/demo/_raw/
+__pycache__/
