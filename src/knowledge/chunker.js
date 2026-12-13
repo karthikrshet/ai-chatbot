@@ -25,7 +25,8 @@ function chunkText(text, { chunkSize = 900, chunkOverlap = 150 } = {}) {
   let current = { heading: null, parts: [], length: 0, fresh: false };
 
   const flush = () => {
-    if (current.parts.length === 0) return;
+    // Only emit chunks that contain new text (not just carried-over overlap).
+    if (!current.fresh) return;
     chunks.push({ heading: current.heading, text: current.parts.join('\n\n') });
     // Carry the tail of the previous chunk forward as overlap.
     const tail = current.parts.join('\n\n').slice(-chunkOverlap);
@@ -58,9 +59,7 @@ function chunkText(text, { chunkSize = 900, chunkOverlap = 150 } = {}) {
     current.fresh = true;
   }
   flush();
-
-  // Drop chunks that are only overlap residue.
-  return chunks.filter((c, i) => i === 0 || c.text.length > chunkOverlap + 20);
+  return chunks;
 }
 
 function splitLong(text, size) {
