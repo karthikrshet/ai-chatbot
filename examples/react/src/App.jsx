@@ -1,8 +1,8 @@
 import { Bot, MessageCircleQuestion, Package, RotateCcw, ShieldCheck, Truck } from 'lucide-react';
-import SiteSageChat, { useSiteSage } from './SiteSageChat.jsx';
+import AIChatbot, { useAIChatbot } from './AIChatbot.jsx';
 import './styles.css';
 
-const SERVER = import.meta.env.VITE_SITESAGE_URL || 'http://localhost:8787';
+const SERVER = import.meta.env.VITE_CHATBOT_URL || 'http://localhost:8787';
 
 const QUICK_QUESTIONS = [
   { icon: Truck, label: 'Shipping', q: 'How much is shipping?' },
@@ -11,7 +11,7 @@ const QUICK_QUESTIONS = [
 ];
 
 export default function App() {
-  const chat = useSiteSage();
+  const chat = useAIChatbot();
 
   return (
     <main className="page">
@@ -20,11 +20,11 @@ export default function App() {
           <ShieldCheck size={16} /> Secure by default
         </span>
         <h1>
-          <Bot size={44} strokeWidth={1.75} /> SiteSage in a React app
+          <Bot size={44} strokeWidth={1.75} /> AI Chatbot in a React app
         </h1>
         <p>
-          The widget is loaded by <code>&lt;SiteSageChat /&gt;</code>. These buttons use{' '}
-          <code>lucide-react</code> icons and the <code>useSiteSage()</code> hook to talk to it.
+          The widget is loaded by <code>&lt;AIChatbot /&gt;</code>. These buttons use{' '}
+          <code>lucide-react</code> icons and the <code>useAIChatbot()</code> hook to talk to it.
         </p>
       </header>
 
@@ -42,7 +42,7 @@ export default function App() {
         <MessageCircleQuestion size={20} /> Open the assistant
       </button>
 
-      <SiteSageChat
+      <AIChatbot
         server={SERVER}
         title="Help Center"
         subtitle="Answers from our docs"

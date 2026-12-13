@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
 
 /**
- * Drop-in React component that loads the SiteSage widget.
+ * Drop-in React component that loads the AI Chatbot widget.
  *
- *   <SiteSageChat server="https://chat.example.com" title="Help" color="#4f46e5" />
+ *   <AIChatbot server="https://chat.example.com" title="Help" color="#4f46e5" />
  *
  * The widget renders in its own Shadow DOM, so it never clashes with your
- * app's CSS. Use `useSiteSage()` to open it or ask a question from anywhere.
+ * app's CSS. Use `useAIChatbot()` to open it or ask a question from anywhere.
  */
-export default function SiteSageChat({
+export default function AIChatbot({
   server,
   title,
   subtitle,
@@ -19,11 +19,11 @@ export default function SiteSageChat({
   suggestions = [],
 }) {
   useEffect(() => {
-    if (!server || document.querySelector('script[data-sitesage]')) return undefined;
+    if (!server || document.querySelector('script[data-ai-chatbot]')) return undefined;
     const script = document.createElement('script');
     script.src = `${server.replace(/\/$/, '')}/widget.js`;
     script.defer = true;
-    script.dataset.sitesage = 'true';
+    script.dataset.aiChatbot = 'true';
     script.dataset.server = server;
     const data = { title, subtitle, greeting, color, theme, position };
     Object.entries(data).forEach(([k, v]) => v && (script.dataset[k] = v));
@@ -36,10 +36,10 @@ export default function SiteSageChat({
 }
 
 /** Control the widget from your own buttons. */
-export function useSiteSage() {
+export function useAIChatbot() {
   return {
-    open: () => window.SiteSage?.open(),
-    close: () => window.SiteSage?.close(),
-    ask: (q) => window.SiteSage?.ask(q),
+    open: () => window.AIChatbot?.open(),
+    close: () => window.AIChatbot?.close(),
+    ask: (q) => window.AIChatbot?.ask(q),
   };
 }
