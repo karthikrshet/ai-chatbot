@@ -33,11 +33,11 @@ jobs:
       - run: docker build -t ai-chatbot:ci .
       - name: Smoke test container
         run: |
-          docker run -d --name s -p 8787:8787 -e NODE_ENV=development ai-chatbot:ci
+          docker run -d --name chatbot-smoke -p 8787:8787 -e NODE_ENV=development ai-chatbot:ci
           for i in $(seq 1 20); do curl -fs localhost:8787/health && break; sleep 1; done
           curl -fs -X POST localhost:8787/api/chat -H 'content-type: application/json' \
             -d '{"message":"How much is shipping?"}' | grep -q reply
-          docker rm -f s
+          docker rm -f chatbot-smoke
 
   react-example:
     runs-on: ubuntu-latest
