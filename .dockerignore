@@ -1,0 +1,9 @@
+node_modules
+.git
+.github
+.env
+docs
+test
+examples
+*.md
+!content/**/*.md
