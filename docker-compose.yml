@@ -1,0 +1,18 @@
+services:
+  sitesage:
+    build: .
+    image: sitesage:latest
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    env_file: .env
+    volumes:
+      # Your own content (Markdown, HTML, TXT, JSON) — edit without rebuilding
+      - ./content:/app/content
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
