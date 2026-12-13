@@ -1,5 +1,5 @@
 /*!
- * SiteSage chat widget — https://github.com/karthikrshet/ai-chatbot
+ * AI Chatbot widget — https://github.com/karthikrshet/ai-chatbot
  * MIT License. Icons: Lucide (ISC). Drop-in: <script src="https://your-server/widget.js" defer></script>
  *
  * Security notes:
@@ -11,8 +11,8 @@
  */
 (function () {
   'use strict';
-  if (window.__siteSageLoaded) return;
-  window.__siteSageLoaded = true;
+  if (window.__aiChatbotLoaded) return;
+  window.__aiChatbotLoaded = true;
 
   var script = document.currentScript || document.querySelector('script[src*="widget.js"]');
   var ds = (script && script.dataset) || {};
@@ -31,7 +31,7 @@
     maxChars: parseInt(ds.maxChars || '1000', 10) || 1000,
   };
 
-  var STORAGE_KEY = 'sitesage:' + server;
+  var STORAGE_KEY = 'ai-chatbot:' + server;
   var state = { history: [], busy: false, open: false };
   try {
     var saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
@@ -194,7 +194,7 @@
   ].join('\n');
 
   // ---------- Build UI ----------
-  var host = el('div', { id: 'sitesage-widget' });
+  var host = el('div', { id: 'ai-chatbot-widget' });
   var root = host.attachShadow({ mode: 'closed' });
   var style = el('style'); style.textContent = css; root.appendChild(style);
 
@@ -387,8 +387,8 @@
     input.style.height = Math.min(input.scrollHeight, 120) + 'px';
   });
 
-  // Public API: window.SiteSage.open(), .close(), .ask("question")
-  window.SiteSage = {
+  // Public API: window.AIChatbot.open(), .close(), .ask("question")
+  window.AIChatbot = {
     open: function () { setOpen(true); },
     close: function () { setOpen(false); },
     ask: function (q) { setOpen(true); return ask(q); },
