@@ -19,7 +19,7 @@ if (config.security.allowedOrigins.length === 0) {
 
 const app = createApp({ config, logger });
 const server = app.listen(config.port, config.host, () => {
-  logger.info('SiteSage is running', {
+  logger.info('AI Chatbot is running', {
     url: `http://localhost:${config.port}`,
     provider: config.llm.provider,
     model: config.llm.model,

@@ -71,7 +71,7 @@ function loadConfig(overrides = {}) {
     env: env.NODE_ENV || 'development',
 
     bot: {
-      name: env.BOT_NAME || 'SiteSage',
+      name: env.BOT_NAME || 'AI Assistant',
       siteName: env.SITE_NAME || 'our website',
       // Extra owner-provided guidance appended to the system prompt.
       persona: env.BOT_PERSONA || 'friendly, concise and professional',

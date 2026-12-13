@@ -7,7 +7,7 @@ const { htmlToText } = require('../knowledge/html');
 const { parseRobots } = require('./robots');
 const { assertPublicUrl } = require('./ssrf');
 
-const USER_AGENT = 'SiteSageBot/1.0 (+https://github.com/karthikrshet/ai-chatbot)';
+const USER_AGENT = 'AIChatbot-Crawler/1.0 (+https://github.com/karthikrshet/ai-chatbot)';
 const MAX_BYTES = 2 * 1024 * 1024;
 const SKIP_EXT = /\.(png|jpe?g|gif|webp|svg|ico|pdf|zip|gz|mp4|mp3|webm|woff2?|ttf|css|js|json|xml|rss|atom)$/i;
 

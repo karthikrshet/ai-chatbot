@@ -1,12 +1,12 @@
 {
-  "name": "sitesage",
+  "name": "ai-chatbot",
   "version": "1.0.0",
   "description": "Secure, self-hosted AI chatbot you embed on any website. Answers only from your own content, with built-in prompt-injection defenses.",
   "main": "src/server.js",
   "type": "commonjs",
   "bin": {
-    "sitesage-ingest": "scripts/ingest.js",
-    "sitesage-crawl": "scripts/crawl.js"
+    "ai-chatbot-ingest": "scripts/ingest.js",
+    "ai-chatbot-crawl": "scripts/crawl.js"
   },
   "scripts": {
     "start": "node src/server.js",

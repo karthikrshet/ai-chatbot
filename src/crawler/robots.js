@@ -4,7 +4,7 @@
  * Minimal robots.txt parser: honours Allow/Disallow for our user agent or
  * "*", with longest-match precedence, "*" wildcards and "$" anchors.
  */
-function parseRobots(text, userAgent = 'SiteSageBot') {
+function parseRobots(text, userAgent = 'AIChatbot-Crawler') {
   const groups = [];
   let current = null;
   let lastWasAgent = false;
