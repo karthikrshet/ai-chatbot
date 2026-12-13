@@ -1,0 +1,5 @@
+[
+  { "title": "FAQ: Data export", "url": "/faq/export", "text": "You can export all your data as CSV or JSON from Settings › Export at any time." },
+  { "title": "FAQ: Bad link", "url": "javascript:alert(1)", "text": "This entry has an unsafe URL that must be dropped by the loader." },
+  { "nope": "entries without text are ignored" }
+]
