@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🤖 SiteSage
+# 🤖 AI Chatbot
 
 ### Add a secure AI chatbot to **any website** with one line of code.
 It answers **only from your own content**, and it's built to resist prompt injection.
@@ -13,7 +13,7 @@ It answers **only from your own content**, and it's built to resist prompt injec
 ![Tests](https://img.shields.io/badge/tests-140%2B-success)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff69b4.svg)](CONTRIBUTING.md)
 
-<img src="docs/demo/demo.gif" alt="SiteSage demo: crawl a site, embed the widget, get answers with sources, block a prompt injection" width="800" />
+<img src="docs/demo/demo.gif" alt="AI Chatbot demo: crawl a site, embed the widget, get answers with sources, block a prompt injection" width="800" />
 
 🎬 **[Watch the full demo video (MP4)](docs/demo/demo.mp4)** · [Screenshots](#-screenshots) · [Quick start](#-quick-start) · [Add to your site](#-add-it-to-any-website) · [Security](#-security)
 
@@ -32,7 +32,7 @@ It answers **only from your own content**, and it's built to resist prompt injec
 | ⚡ **Fast** | Streaming replies, in-memory BM25 search (< 1 ms), no vector DB needed. |
 | 🧠 **Any LLM** | OpenAI, Anthropic Claude, Ollama (local), Groq, OpenRouter… or the **free offline mode** (no API key). |
 | 🎨 **Beautiful widget** | Lucide icons, light/dark themes, your brand color, mobile full-screen, accessible, Shadow DOM isolated. |
-| ⚛️ **React ready** | `<SiteSageChat />` component + `lucide-react` example. |
+| ⚛️ **React ready** | `<AIChatbot />` component + `lucide-react` example. |
 | 🐳 **Easy to host** | Docker image, non-root, read-only FS, health checks. Only 3 runtime dependencies. |
 
 ## 🚀 Quick start
@@ -116,21 +116,21 @@ Manager, React, Next.js and Vue**: [docs/integrations.md](docs/integrations.md)
 | `data-open` | `false` | Open on page load |
 | `data-server` | script origin | API server URL |
 
-JavaScript API: `SiteSage.open()`, `SiteSage.close()`, `SiteSage.ask("question")`.
+JavaScript API: `AIChatbot.open()`, `AIChatbot.close()`, `AIChatbot.ask("question")`.
 </details>
 
 ### ⚛️ React
 
 ```jsx
-import SiteSageChat, { useSiteSage } from './SiteSageChat';
+import AIChatbot, { useAIChatbot } from './AIChatbot';
 import { MessageCircle } from 'lucide-react';
 
 export function HelpButton() {
-  const chat = useSiteSage();
+  const chat = useAIChatbot();
   return (
     <>
       <button onClick={chat.open}><MessageCircle size={18} /> Need help?</button>
-      <SiteSageChat server="https://chat.your-domain.com" title="Help" color="#4f46e5" />
+      <AIChatbot server="https://chat.your-domain.com" title="Help" color="#4f46e5" />
     </>
   );
 }
@@ -155,7 +155,7 @@ Full example: [examples/react](examples/react).
 ```mermaid
 flowchart LR
   V[Visitor] -->|question| W[widget.js]
-  W -->|POST /api/chat| S[SiteSage server]
+  W -->|POST /api/chat| S[AI Chatbot server]
   S --> G[Security checks]
   G --> R[Search YOUR content]
   R --> P[Hardened prompt]
@@ -245,4 +245,4 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Please fol
 
 [MIT](LICENSE) © Karthik Rajesh Shet and contributors. Icons by [Lucide](https://lucide.dev) (ISC).
 
-<div align="center"><sub>If SiteSage helps you, please ⭐ the repo!</sub></div>
+<div align="center"><sub>If AI Chatbot helps you, please ⭐ the repo!</sub></div>

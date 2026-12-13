@@ -1,6 +1,6 @@
 # Website crawler
 
-Don't want to copy content by hand? Let SiteSage read your website.
+Don't want to copy content by hand? Let AI Chatbot read your website.
 
 ```bash
 npm run crawl -- https://www.your-site.com
@@ -31,7 +31,7 @@ curl -X POST https://chat.your-domain.com/api/admin/crawl -H "Authorization: Bea
 
 ## How it works
 
-1. Reads `robots.txt` and follows its rules for `SiteSageBot` / `*`.
+1. Reads `robots.txt` and follows its rules for `AIChatbot-Crawler` / `*`.
 2. Seeds the queue from your `sitemap.xml` (or the `Sitemap:` lines in robots.txt).
 3. Follows links breadth-first — **same origin only**, never other websites.
 4. Skips images, PDFs, CSS/JS, `rel="nofollow"` links and pages with `<meta name="robots" content="noindex">`.

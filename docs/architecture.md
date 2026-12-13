@@ -5,7 +5,7 @@ flowchart TB
   subgraph Browser["Your website (any platform)"]
     W["widget.js<br/>Shadow DOM · Lucide icons"]
   end
-  subgraph Server["SiteSage server (Node.js)"]
+  subgraph Server["AI Chatbot server (Node.js)"]
     API["Express API<br/>helmet · CORS · rate limit"]
     SEC["Security layer<br/>sanitize · detect · sign · guard"]
     KB["Knowledge base<br/>BM25 index in memory"]

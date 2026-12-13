@@ -1,6 +1,6 @@
 # Code of Conduct
 
-We want SiteSage to be a friendly, welcoming project for everyone, regardless of
+We want AI Chatbot to be a friendly, welcoming project for everyone, regardless of
 background, identity or experience level.
 
 **Please do:** be kind and patient, assume good intent, give constructive

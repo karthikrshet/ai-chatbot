@@ -1,7 +1,7 @@
 # Security model
 
 A public chatbot is an open text box connected to a paid API and your brand.
-SiteSage assumes **every message is hostile** and layers several independent
+AI Chatbot assumes **every message is hostile** and layers several independent
 defenses, so a bypass of one layer doesn't turn into a real incident.
 
 ```mermaid
@@ -77,7 +77,7 @@ the reply is replaced by a refusal **before the visitor sees it**.
 - Symlinks and dotfiles in `content/` are ignored; unsafe URLs (`javascript:`) are dropped.
 
 ## Known limits
-No prompt-injection defense is perfect. SiteSage gives the model **no tools,
+No prompt-injection defense is perfect. AI Chatbot gives the model **no tools,
 no browsing and no private data** — it can only see public content you chose to
 publish — so the worst realistic outcome of a bypass is an off-topic or wrong
 answer, not a data breach. Keep it that way: don't put secrets in `content/`.

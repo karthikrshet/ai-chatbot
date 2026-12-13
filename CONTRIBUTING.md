@@ -1,4 +1,4 @@
-# Contributing to SiteSage
+# Contributing to AI Chatbot
 
 Thanks for helping! 🎉
 

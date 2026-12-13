@@ -1,7 +1,7 @@
-# Add SiteSage to any website
+# Add AI Chatbot to any website
 
-SiteSage works on **any** website that lets you add a `<script>` tag. Replace
-`https://chat.your-domain.com` with the address of your running SiteSage server,
+AI Chatbot works on **any** website that lets you add a `<script>` tag. Replace
+`https://chat.your-domain.com` with the address of your running AI Chatbot server,
 and add your site's address to `ALLOWED_ORIGINS` on the server.
 
 ## The snippet
@@ -33,9 +33,9 @@ and add your site's address to `ALLOWED_ORIGINS` on the server.
 ### JavaScript API
 
 ```js
-window.SiteSage.open();
-window.SiteSage.close();
-window.SiteSage.ask('How much is shipping?');
+window.AIChatbot.open();
+window.AIChatbot.close();
+window.AIChatbot.ask('How much is shipping?');
 ```
 
 ---
@@ -69,9 +69,9 @@ New *Custom HTML* tag → paste the snippet → trigger *All Pages* → Publish.
 Use the ready-made component in [`examples/react`](../examples/react):
 
 ```jsx
-import SiteSageChat from './SiteSageChat';
+import AIChatbot from './AIChatbot';
 
-<SiteSageChat server="https://chat.your-domain.com" title="Help" color="#4f46e5" />
+<AIChatbot server="https://chat.your-domain.com" title="Help" color="#4f46e5" />
 ```
 
 ### Next.js (App Router)
