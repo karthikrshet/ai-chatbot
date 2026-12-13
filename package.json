@@ -1,0 +1,41 @@
+{
+  "name": "sitesage",
+  "version": "1.0.0",
+  "description": "Secure, self-hosted AI chatbot you embed on any website. Answers only from your own content, with built-in prompt-injection defenses.",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "bin": {
+    "sitesage-ingest": "scripts/ingest.js",
+    "sitesage-crawl": "scripts/crawl.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "ingest": "node scripts/ingest.js",
+    "crawl": "node scripts/crawl.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "lint": "node scripts/lint.js",
+    "screenshots": "python3 scripts/screenshots.py"
+  },
+  "keywords": [
+    "chatbot",
+    "ai",
+    "rag",
+    "llm",
+    "widget",
+    "prompt-injection",
+    "openai",
+    "anthropic",
+    "ollama",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^8.1.0"
+  }
+}
