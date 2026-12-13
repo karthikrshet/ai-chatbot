@@ -15,6 +15,8 @@ function createMockProvider({ delayMs = 12, fallback } = {}) {
     const q = new Set(tokenize(question));
     const candidates = [];
     contexts.slice(0, 3).forEach((ctx, ci) => {
+      // Sentences under a matching heading ("## Pour over") get a bonus.
+      const headingBonus = tokenize(`${ctx.heading || ''}`).filter((t) => q.has(t)).length;
       const sentences = ctx.text
         .replace(/^#+\s.*$/gm, '')
         .split(/(?<=[.!?])\s+|\n+/)
@@ -22,11 +24,14 @@ function createMockProvider({ delayMs = 12, fallback } = {}) {
         .filter((s) => s.length > 20);
       sentences.forEach((s, si) => {
         const overlap = tokenize(s).filter((t) => q.has(t)).length;
-        if (overlap > 0) candidates.push({ s, score: overlap - ci * 0.5, ci, si });
+        if (overlap > 0 || headingBonus > 0) candidates.push({ s, score: overlap + headingBonus - ci, ci, si });
       });
     });
     if (candidates.length === 0) return fallback;
+    // Keep only sentences that are nearly as relevant as the best one.
+    const top = Math.max(...candidates.map((c) => c.score));
     const best = candidates
+      .filter((c) => c.score >= top * 0.6)
       .sort((a, b) => b.score - a.score)
       .slice(0, 3)
       .sort((a, b) => a.ci - b.ci || a.si - b.si)
