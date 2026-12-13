@@ -156,7 +156,7 @@
     '.icon-btn{display:flex;align-items:center;justify-content:center}',
     '.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:3px 9px;margin-top:8px}',
     '.dark .badge{background:#064e3b;color:#a7f3d0;border-color:#065f46}',
-    '.src{display:inline-flex;align-items:center;gap:5px}.src svg{flex-shrink:0;opacity:.75}',
+    '.src{display:inline-flex;align-items:center;gap:5px}.src svg{flex-shrink:0;opacity:.75}.src span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}',
     '.err{display:flex;gap:8px;align-items:flex-start}.err svg{flex-shrink:0;margin-top:2px}',
     '.panel{position:absolute;bottom:76px;' + opts.position + ':0;width:380px;max-width:calc(100vw - 32px);height:600px;max-height:calc(100vh - 110px);background:var(--bg);color:var(--fg);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden;border:1px solid var(--border)}',
     '.panel.open{display:flex;animation:pop .18s ease-out}',
