@@ -1,7 +1,7 @@
 services:
-  sitesage:
+  ai-chatbot:
     build: .
-    image: sitesage:latest
+    image: ai-chatbot:latest
     restart: unless-stopped
     ports:
       - "8787:8787"

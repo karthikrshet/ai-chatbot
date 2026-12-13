@@ -13,7 +13,7 @@ labels: bug
 2.
 
 **Environment**
-- SiteSage version:
+- AI Chatbot version:
 - Node.js version:
 - LLM provider (mock / openai / anthropic / ollama):
 - Browser (for widget issues):
