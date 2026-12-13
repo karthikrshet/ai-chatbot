@@ -13,7 +13,7 @@
     "dev": "node --watch src/server.js",
     "ingest": "node scripts/ingest.js",
     "crawl": "node scripts/crawl.js",
-    "test": "node --test \"test/**/*.test.js\"",
+    "test": "node --test test/*.test.js",
     "lint": "node scripts/lint.js",
     "screenshots": "python3 scripts/screenshots.py"
   },
