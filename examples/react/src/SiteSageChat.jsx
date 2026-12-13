@@ -1,0 +1,45 @@
+import { useEffect } from 'react';
+
+/**
+ * Drop-in React component that loads the SiteSage widget.
+ *
+ *   <SiteSageChat server="https://chat.example.com" title="Help" color="#4f46e5" />
+ *
+ * The widget renders in its own Shadow DOM, so it never clashes with your
+ * app's CSS. Use `useSiteSage()` to open it or ask a question from anywhere.
+ */
+export default function SiteSageChat({
+  server,
+  title,
+  subtitle,
+  greeting,
+  color,
+  theme,
+  position,
+  suggestions = [],
+}) {
+  useEffect(() => {
+    if (!server || document.querySelector('script[data-sitesage]')) return undefined;
+    const script = document.createElement('script');
+    script.src = `${server.replace(/\/$/, '')}/widget.js`;
+    script.defer = true;
+    script.dataset.sitesage = 'true';
+    script.dataset.server = server;
+    const data = { title, subtitle, greeting, color, theme, position };
+    Object.entries(data).forEach(([k, v]) => v && (script.dataset[k] = v));
+    if (suggestions.length) script.dataset.suggestions = suggestions.join('|');
+    document.body.appendChild(script);
+    return undefined; // the widget lives for the whole page session
+  }, [server, title, subtitle, greeting, color, theme, position, suggestions]);
+
+  return null;
+}
+
+/** Control the widget from your own buttons. */
+export function useSiteSage() {
+  return {
+    open: () => window.SiteSage?.open(),
+    close: () => window.SiteSage?.close(),
+    ask: (q) => window.SiteSage?.ask(q),
+  };
+}
