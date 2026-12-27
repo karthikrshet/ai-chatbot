@@ -29,7 +29,7 @@ function Help() {
   return (
     <>
       <button onClick={chat.open}><MessageCircle size={18} /> Need help?</button>
-      <AIChatbot server="https://chat.example.com" title="Help" color="#4f46e5" />
+      <AIChatbot server="https://chat.example.com" title="Help" color="#007a99" />
     </>
   );
 }
