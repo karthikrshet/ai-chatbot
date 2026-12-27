@@ -77,4 +77,21 @@ function checkLeak(text, { canary }) {
   return { ok: true };
 }
 
-module.exports = { sanitizeOutput, checkLeak, collectAllowedUrls, normalizeUrl };
+/**
+ * How much of a partial reply can be cleaned and shown now. Stops at a word
+ * boundary and before any link, image or tag that is still being written, so
+ * its target is always checked before a visitor can see it.
+ */
+function safeStreamEnd(raw, limit) {
+  if (limit <= 0) return 0;
+  let end = Math.max(raw.lastIndexOf(' ', limit), raw.lastIndexOf('\n', limit)) + 1;
+  const open = raw.lastIndexOf('[', end - 1);
+  if (open !== -1 && end - open < 400 && !/^\[[^\]]*\](?:[^(]|\((?:[^()]|\([^()]*\))*\))/.test(raw.slice(open, end))) {
+    end = raw[open - 1] === '!' ? open - 1 : open;
+  }
+  const tag = raw.lastIndexOf('<', end - 1);
+  if (tag !== -1 && end - tag < 400 && /^<\/?[a-z][^>]*$/i.test(raw.slice(tag, end))) end = tag;
+  return end;
+}
+
+module.exports = { safeStreamEnd, sanitizeOutput, checkLeak, collectAllowedUrls, normalizeUrl };
