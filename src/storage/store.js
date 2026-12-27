@@ -150,7 +150,8 @@ function createStore({ file = ':memory:', mode = 'basic', retentionDays = 90, no
 
     unanswered(bot, days = 30, limit = 100) {
       return all(
-        `SELECT MIN(question) AS question, COUNT(*) AS count, MAX(created_at) AS lastAsked
+        `SELECT MIN(question) AS question, COUNT(*) AS count, MAX(created_at) AS lastAsked,
+                SUM(status = 'answered') AS notHelpful
          FROM messages
          WHERE bot = ? AND created_at >= ? AND question IS NOT NULL AND resolved = 0
            AND (status = 'unanswered' OR rating = -1)

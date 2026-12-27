@@ -1,0 +1,7 @@
+body { margin: 0; background: #f3f5f6; }
+.page { padding: 40px; display: grid; gap: 16px; }
+.page i { display: block; height: 14px; border-radius: 7px; background: #dfe4e6; width: 62%; }
+.page i:first-child { height: 38px; width: 45%; margin-bottom: 12px; }
+.page i:nth-child(3) { width: 55%; }
+.page i:last-child { width: 30%; }
+@media (prefers-color-scheme: dark) { body { background: #1b2529; } .page i { background: #2b383d; } }

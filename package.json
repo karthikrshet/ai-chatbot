@@ -1,6 +1,6 @@
 {
   "name": "ai-chatbot",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Secure, self-hosted AI chatbot you embed on any website. Answers only from your own content, with built-in prompt-injection defenses.",
   "main": "src/server.js",
   "type": "commonjs",
@@ -16,6 +16,7 @@
     "setup": "node scripts/setup.js",
     "eval": "node scripts/eval.js",
     "test": "node --test test/*.test.js",
+    "build:dashboard": "npm ci --prefix dashboard && npm run build --prefix dashboard",
     "lint": "node scripts/lint.js",
     "screenshots": "python3 scripts/screenshots.py"
   },

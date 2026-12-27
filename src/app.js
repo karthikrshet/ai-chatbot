@@ -84,6 +84,11 @@ async function createApp(options = {}) {
 
   const auth = createAdminAuth(config.security.adminToken);
   if (config.security.adminToken) {
+    // The Setup page shows the real widget in a frame: allow that one page.
+    app.get('/admin/preview.html', (req, res, next) => {
+      res.setHeader('Content-Security-Policy', res.getHeader('Content-Security-Policy').replace("frame-ancestors 'none'", "frame-ancestors 'self'"));
+      next();
+    });
     app.use('/admin', express.static(path.join(PUBLIC_DIR, 'admin'), { maxAge: 0 }));
     app.get('/metrics', auth, (req, res) => res.type('text/plain').send(metrics.render({ budget, bots })));
   } else {
