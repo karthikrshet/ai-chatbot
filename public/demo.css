@@ -1,23 +1,57 @@
+/* Demo shop. Each bag wears the color of its tasting notes. */
+@font-face { font-family: Gabarito; src: url('/fonts/gabarito.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff;
+  --leaf-wash: #e6efe9;
+  --ink: #17251f;
+  --soft: #51635b;
+  --leaf: #1d5b45;
+  --label: #ffffff;
+  --lemon: #f0c02c;
+  --apple: #c02f35;
+  --cocoa: #52342f;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #13201b; --leaf-wash: #1e332a; --ink: #edf4f0; --soft: #a3b8ae; --leaf: #8ccbb0; --label: #f4f7f5; --lemon: #dcae22; --apple: #b93a40; --cocoa: #7a5048; }
+}
 * { box-sizing: border-box; }
-body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1c1917; background: #fffbf5; }
-.nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 6vw; }
-.brand { font-weight: 750; font-size: 18px; display: flex; align-items: center; gap: 8px; }
-.logo { color: #c2410c; display: inline-flex; }
-nav a { margin-left: 24px; color: #57534e; text-decoration: none; font-size: 15px; }
-nav a:hover { color: #c2410c; }
-.hero { padding: 7vh 6vw 4vh; max-width: 900px; }
-.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; color: #c2410c; font-weight: 700; }
-h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.05; margin: 12px 0 18px; letter-spacing: -.02em; }
-.lead { font-size: 18px; color: #57534e; line-height: 1.6; max-width: 640px; }
-code { background: #f5e8dc; padding: 2px 6px; border-radius: 6px; font-size: .9em; }
-.cta { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
-.btn { display: inline-flex; align-items: center; gap: 8px; background: #c2410c; color: #fff; border: 0; padding: 13px 22px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; }
-.btn.ghost { background: transparent; color: #c2410c; border: 2px solid #c2410c; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; padding: 2vh 6vw 10vh; max-width: 1000px; }
-.cards article { background: #fff; border: 1px solid #f0e4d7; border-radius: 18px; padding: 22px; }
-.cards h3 { margin: 0 0 6px; }
-.cards p { color: #78716c; margin: 0 0 14px; }
-.cards .price { font-weight: 700; color: #c2410c; }
-.ico { display: inline-flex; width: 42px; height: 42px; border-radius: 12px; background: #fff1e6; color: #c2410c; align-items: center; justify-content: center; margin-bottom: 14px; }
-footer { display: flex; align-items: center; gap: 8px; padding: 24px 6vw 40px; color: #78716c; font-size: 14px; }
-@media (max-width: 600px) { nav { display: none; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.5 Gabarito, system-ui, sans-serif; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+code { font: 0.88em ui-monospace, Menlo, monospace; }
+:focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; border-radius: 4px; }
+.demo-note { padding: 10px clamp(20px, 6vw, 88px); background: var(--leaf-wash); color: var(--soft); font-size: 16px; }
+.demo-note svg { vertical-align: -3px; margin-right: 4px; }
+header, main { padding-inline: clamp(20px, 6vw, 88px); }
+header { display: flex; align-items: baseline; gap: 36px; padding-block: 28px; }
+.brand { font-size: 24px; font-weight: 750; color: var(--leaf); text-decoration: none; }
+header nav { display: flex; gap: 24px; }
+header nav a { color: var(--ink); text-underline-offset: 5px; text-decoration: none; }
+header nav a:hover { text-decoration: underline; }
+main { padding-bottom: 96px; }
+h1 { max-width: 13ch; margin-top: 28px; font-size: clamp(42px, 6.4vw, 76px); line-height: 1; font-weight: 750; letter-spacing: -0.02em; }
+.lead { max-width: 40ch; margin-top: 20px; font-size: 20px; color: var(--soft); }
+.shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; max-width: 720px; margin-top: 56px; list-style: none; }
+.shelf h2 { margin-top: 18px; font-size: 20px; line-height: 1.2; font-weight: 650; }
+.shelf p { color: var(--soft); font-size: 17px; line-height: 1.35; margin-top: 3px; }
+.shelf .price { color: var(--ink); font-weight: 650; margin-top: 8px; }
+.bag { display: block; width: 100%; max-width: 170px; }
+.bag.lemon { --bag: var(--lemon); }
+.bag.apple { --bag: var(--apple); }
+.bag.cocoa { --bag: var(--cocoa); }
+.bag .body, .bag .bean { fill: var(--bag); }
+.bag .fold { fill: rgb(0 0 0 / 0.13); }
+.bag .tie { fill: color-mix(in srgb, var(--bag) 78%, #000); }
+.bag .label { fill: var(--label); }
+.bag .line { fill: none; stroke: var(--label); stroke-width: 4; stroke-linecap: round; }
+#ask { margin-top: 72px; max-width: 720px; }
+#ask h2 { font-size: 28px; font-weight: 700; }
+.asks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.asks button { display: inline-flex; align-items: center; gap: 10px; padding: 11px 18px; border: 0; border-radius: 12px; background: var(--leaf-wash); color: var(--ink); font: inherit; cursor: pointer; }
+.asks button:hover { background: var(--leaf); color: var(--paper); }
+@media (max-width: 600px) {
+  .shelf { gap: 14px; margin-top: 40px; }
+  .shelf h2 { font-size: 17px; }
+  .shelf p { font-size: 15px; }
+  .asks button { width: 100%; }
+}

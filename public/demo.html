@@ -3,42 +3,83 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ember Roasters — AI Chatbot demo</title>
+  <title>Ember Roasters, a demo shop for AI Chatbot</title>
+  <link rel="preload" href="/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/demo.css" />
 </head>
 <body>
-  <header class="nav">
-    <div class="brand"><span class="logo"><svg class="lucide " xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg></span> Ember Roasters</div>
-    <nav><a href="#">Shop</a><a href="#">Subscriptions</a><a href="#">Brew guide</a><a href="#">Contact</a></nav>
+  <p class="demo-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg> This is a made-up shop. The chat in the corner answers from the sample files in <code>content/</code>.</p>
+
+  <header>
+    <a class="brand" href="/">Ember Roasters</a>
+    <nav aria-label="Shop"><a href="#coffee">Coffee</a><a href="#ask">Help</a></nav>
   </header>
 
   <main>
-    <section class="hero">
-      <p class="eyebrow">Demo site · fictional company</p>
-      <h1>Small-batch coffee,<br />roasted three days a week.</h1>
-      <p class="lead">This page shows the AI Chatbot widget answering questions from the sample files in <code>content/</code>. Click the chat bubble in the corner and ask about shipping, returns, subscriptions or brewing.</p>
-      <div class="cta">
-        <button class="btn" type="button" data-ask="How long does shipping take?"><svg class="lucide " xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> Ask about shipping</button>
-        <button class="btn ghost" type="button" data-ask="Can I pause my subscription?"><svg class="lucide " xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> Ask about subscriptions</button>
+    <h1>Coffee roasted this week, not last season.</h1>
+    <p class="lead">We roast on Monday, Wednesday and Friday. Your bag ships within 48 hours.</p>
+
+    <ul class="shelf" id="coffee">
+      <li>
+          <svg class="bag lemon" viewBox="0 0 160 210" aria-hidden="true">
+            <path class="body" d="M22 34h116l8 158a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10Z"/>
+            <path class="fold" d="M22 34h116l1.500 30h-119Z"/>
+            <path class="tie" d="M12 26a5 5 0 0 1 5-5h126a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5Z"/>
+            <circle class="label" cx="80" cy="126" r="38"/>
+            <path class="bean" d="M80 102c13 0 20 11 20 24s-7 24-20 24-20-11-20-24 7-24 20-24Z"/>
+            <path class="line" d="M84 103c-12 12 6 28-6 46"/>
+          </svg>
+        <h2>Ethiopia Yirgacheffe</h2>
+        <p>Jasmine, bergamot, lemon</p>
+        <p class="price">$19.50</p>
+      </li>
+      <li>
+          <svg class="bag apple" viewBox="0 0 160 210" aria-hidden="true">
+            <path class="body" d="M22 34h116l8 158a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10Z"/>
+            <path class="fold" d="M22 34h116l1.500 30h-119Z"/>
+            <path class="tie" d="M12 26a5 5 0 0 1 5-5h126a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5Z"/>
+            <circle class="label" cx="80" cy="126" r="38"/>
+            <path class="bean" d="M80 102c13 0 20 11 20 24s-7 24-20 24-20-11-20-24 7-24 20-24Z"/>
+            <path class="line" d="M84 103c-12 12 6 28-6 46"/>
+          </svg>
+        <h2>Colombia Huila</h2>
+        <p>Caramel, red apple, chocolate</p>
+        <p class="price">$17.00</p>
+      </li>
+      <li>
+          <svg class="bag cocoa" viewBox="0 0 160 210" aria-hidden="true">
+            <path class="body" d="M22 34h116l8 158a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10Z"/>
+            <path class="fold" d="M22 34h116l1.500 30h-119Z"/>
+            <path class="tie" d="M12 26a5 5 0 0 1 5-5h126a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5Z"/>
+            <circle class="label" cx="80" cy="126" r="38"/>
+            <path class="bean" d="M80 102c13 0 20 11 20 24s-7 24-20 24-20-11-20-24 7-24 20-24Z"/>
+            <path class="line" d="M84 103c-12 12 6 28-6 46"/>
+          </svg>
+        <h2>House Espresso</h2>
+        <p>Dark chocolate, hazelnut</p>
+        <p class="price">$16.50</p>
+      </li>
+    </ul>
+
+    <section id="ask">
+      <h2>Questions? Ask the chat.</h2>
+      <div class="asks">
+        <button type="button" data-ask="How much is shipping?"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> How much is shipping?</button>
+        <button type="button" data-ask="What is your return policy?"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.500a5.5 5.5 0 0 1-5.5 5.5H11"/></svg> What is your return policy?</button>
+        <button type="button" data-ask="Can I pause my subscription?"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> Can I pause my subscription?</button>
+        <button type="button" data-ask="Do you offer gift wrapping?"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.500 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.500 0 0 1 0 5"/></svg> Do you offer gift wrapping?</button>
       </div>
     </section>
-
-    <section class="cards">
-      <article><span class="ico"><svg class="lucide " xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><h3>Ethiopia Yirgacheffe</h3><p>Jasmine · bergamot · lemon</p><span class="price">$19.50</span></article>
-      <article><span class="ico"><svg class="lucide " xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg></span><h3>Colombia Huila</h3><p>Caramel · red apple · chocolate</p><span class="price">$17.00</span></article>
-      <article><span class="ico"><svg class="lucide " xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span><h3>House Espresso</h3><p>Dark chocolate · hazelnut</p><span class="price">$16.50</span></article>
-    </section>
   </main>
-
-  <footer><svg class="lucide " xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Powered by <strong>AI Chatbot</strong> — open-source, self-hosted AI chat for your website.</footer>
 
   <script src="/demo.js" defer></script>
   <script
     src="/widget.js"
-    data-title="Ember Assistant"
-    data-subtitle="Answers from emberroasters.example"
-    data-greeting="Hi! 👋 I can answer questions about our coffee, shipping, returns and subscriptions."
-    data-color="#c2410c"
+    data-title="Ember Roasters"
+    data-subtitle="Answers from our shop"
+    data-greeting="Hello! What would you like to know about our coffee?"
+    data-color="#a3123f"
+    data-theme="auto"
     data-suggestions="How much is shipping?|What is your return policy?|How do I brew pour over?"
     defer
   ></script>
