@@ -25,11 +25,20 @@ function originAllowed(origin, allowed) {
   });
 }
 
+/** The server's own pages (demo, dashboard) may always use its API. */
+function sameHost(origin, host) {
+  try {
+    return Boolean(host) && new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 function corsMiddleware(allowed) {
   return (req, res, next) => {
     const origin = req.headers.origin;
     res.setHeader('Vary', 'Origin');
-    if (!originAllowed(origin, allowed)) {
+    if (!originAllowed(origin, allowed) && !sameHost(origin, req.headers.host)) {
       return res.status(403).json({ error: { code: 'origin_not_allowed', message: 'This origin is not allowed.' } });
     }
     if (origin) {

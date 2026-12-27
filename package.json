@@ -1,6 +1,6 @@
 {
   "name": "ai-chatbot",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Secure, self-hosted AI chatbot you embed on any website. Answers only from your own content, with built-in prompt-injection defenses.",
   "main": "src/server.js",
   "type": "commonjs",
@@ -13,6 +13,8 @@
     "dev": "node --watch src/server.js",
     "ingest": "node scripts/ingest.js",
     "crawl": "node scripts/crawl.js",
+    "setup": "node scripts/setup.js",
+    "eval": "node scripts/eval.js",
     "test": "node --test test/*.test.js",
     "lint": "node scripts/lint.js",
     "screenshots": "python3 scripts/screenshots.py"
@@ -31,11 +33,14 @@
   ],
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "dependencies": {
     "express": "^5.1.0",
     "express-rate-limit": "^8.0.0",
-    "helmet": "^8.1.0"
+    "helmet": "^9.0.0"
+  },
+  "optionalDependencies": {
+    "unpdf": "^3.1.0"
   }
 }

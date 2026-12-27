@@ -63,6 +63,7 @@ function loadConfig(overrides = {}) {
   const env = { ...process.env, ...overrides.env };
 
   const provider = (env.LLM_PROVIDER || 'mock').toLowerCase();
+  const embeddingsProvider = (env.EMBEDDINGS_PROVIDER || '').toLowerCase().replace(/^off$/, '');
   const fallbackProvider = (env.LLM_FALLBACK_PROVIDER || '').toLowerCase();
 
   const config = {
@@ -88,7 +89,37 @@ function loadConfig(overrides = {}) {
       chunkOverlap: int(env.CHUNK_OVERLAP, 150),
       topK: int(env.TOP_K, 4),
       minScore: Number(env.MIN_SCORE || 0.5),
+      minSimilarity: Number(env.MIN_SIMILARITY || 0.35),
     },
+
+    // Search by meaning as well as keywords (optional).
+    embeddings: {
+      provider: embeddingsProvider,
+      apiKey: env.EMBEDDINGS_API_KEY || (embeddingsProvider === provider ? env.LLM_API_KEY : '') || env.OPENAI_API_KEY || '',
+      model: env.EMBEDDINGS_MODEL || (embeddingsProvider === 'ollama' ? 'nomic-embed-text' : 'text-embedding-3-small'),
+      baseUrl: env.EMBEDDINGS_BASE_URL || DEFAULT_BASE_URLS[embeddingsProvider] || '',
+    },
+
+    // What is remembered about chats: off | basic (numbers only) | full (text, personal data masked)
+    storage: {
+      mode: (env.ANALYTICS || 'basic').toLowerCase(),
+      file: env.DATABASE_FILE === ':memory:' ? ':memory:' : path.resolve(env.DATABASE_FILE || path.join(__dirname, '..', 'data', 'chatbot.db')),
+      retentionDays: int(env.RETENTION_DAYS, 90),
+    },
+
+    handoff: {
+      // Without a dashboard or a webhook nobody would ever see the messages.
+      enabled: bool(env.HANDOFF_ENABLED, Boolean(env.ADMIN_TOKEN || env.HANDOFF_WEBHOOK_URL)),
+      webhookUrl: env.HANDOFF_WEBHOOK_URL || '',
+      webhookSecret: env.HANDOFF_WEBHOOK_SECRET || '',
+    },
+
+    cache: {
+      max: int(env.CACHE_MAX, 500),
+      ttlMs: int(env.CACHE_TTL_SECONDS, 3600) * 1000,
+    },
+
+    botsFile: env.BOTS_FILE ? path.resolve(env.BOTS_FILE) : '',
 
     llm: {
       provider,
@@ -126,6 +157,10 @@ function loadConfig(overrides = {}) {
       historySecret: env.HISTORY_SECRET || crypto.randomBytes(32).toString('hex'),
       historySecretProvided: Boolean(env.HISTORY_SECRET),
       adminToken: env.ADMIN_TOKEN || '',
+      // Most paid model calls per UTC day for all visitors together (0 = no limit).
+      dailyLimit: int(env.DAILY_LLM_LIMIT, 0),
+      // Mask emails, phone and card numbers before they reach the LLM provider.
+      redactForLlm: bool(env.REDACT_PII_FOR_LLM, false),
     },
 
     crawl: {
@@ -177,6 +212,18 @@ function validateConfig(config) {
   if (fallback && ['openai', 'anthropic'].includes(fallback.provider) && !fallback.apiKey) {
     errors.push(`LLM_FALLBACK_API_KEY is required for fallback provider "${fallback.provider}"`);
   }
+  if (!['', 'openai', 'ollama'].includes(config.embeddings.provider)) {
+    errors.push('EMBEDDINGS_PROVIDER must be "openai" (or any compatible API), "ollama" or "off"');
+  }
+  if (config.embeddings.provider === 'openai' && !config.embeddings.apiKey) {
+    errors.push('EMBEDDINGS_API_KEY is required when EMBEDDINGS_PROVIDER=openai');
+  }
+  if (!['off', 'basic', 'full'].includes(config.storage.mode)) {
+    errors.push('ANALYTICS must be "off", "basic" or "full"');
+  }
+  if (config.security.adminToken && config.security.adminToken.length < 16) {
+    errors.push('ADMIN_TOKEN is too short: use at least 16 characters (openssl rand -hex 24)');
+  }
   if (!['block', 'flag'].includes(config.security.injectionMode)) {
     errors.push('INJECTION_MODE must be "block" or "flag"');
   }
@@ -192,4 +239,4 @@ function validateConfig(config) {
   return errors;
 }
 
-module.exports = { loadConfig, validateConfig, loadDotEnv };
+module.exports = { deepMerge, loadConfig, validateConfig, loadDotEnv };

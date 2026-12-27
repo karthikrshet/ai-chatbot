@@ -4,36 +4,41 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const express = require('express');
 const helmet = require('helmet');
-const { rateLimit } = require('express-rate-limit');
 
 const { loadConfig } = require('./config');
 const { createLogger } = require('./logger');
-const { buildKnowledgeBase } = require('./knowledge/loader');
 const { createProvider } = require('./llm');
-const { createChatService } = require('./chat/service');
-const { corsMiddleware } = require('./security/cors');
-const { InputError } = require('./security/sanitize');
-const { crawlSite } = require('./crawler/crawl');
+const { createEmbedder } = require('./knowledge/embeddings');
+const { createStore } = require('./storage/store');
+const { createBudget } = require('./chat/budget');
+const { createWebhook } = require('./handoff/webhook');
+const { createHandoff } = require('./handoff/leads');
+const { readBots, createBot, DEFAULT_BOT } = require('./bots/registry');
+const { createMetrics } = require('./metrics');
+const { createPublicRoutes } = require('./routes/public');
+const { createAdminRoutes, createAdminAuth } = require('./routes/admin');
+const { toErrorResponse, fail } = require('./routes/errors');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
-function safeEqual(a, b) {
-  const x = Buffer.from(String(a));
-  const y = Buffer.from(String(b));
-  return x.length === y.length && crypto.timingSafeEqual(x, y);
-}
-
-/**
- * Create the Express app. Everything is injectable for tests.
- */
-function createApp(options = {}) {
+/** Create the Express app. Everything is injectable for tests. */
+async function createApp(options = {}) {
   const config = options.config || loadConfig();
   const logger = options.logger || createLogger(config.logging.level);
-  const provider = options.provider || createProvider(config);
+  const provider = options.provider || createProvider(config, logger);
+  const embedder = options.embedder || createEmbedder(config.embeddings);
+  const store = options.store || createStore(config.storage);
+  const production = config.env === 'production';
 
-  let kb = buildKnowledgeBase(config.content, logger);
-  logger.info('knowledge base loaded', { files: kb.report.files, chunks: kb.report.chunks });
-  const service = createChatService({ config, provider, getIndex: () => kb.index, logger });
+  const midnight = new Date().setUTCHours(0, 0, 0, 0);
+  const budget = createBudget({ limit: config.security.dailyLimit, used: store.llmCallsSince(midnight) });
+  const webhook = createWebhook({ url: config.handoff.webhookUrl, secret: config.handoff.webhookSecret }, logger);
+  const metrics = createMetrics();
+
+  const bots = new Map();
+  for (const [id, botConfig] of readBots(config)) {
+    bots.set(id, await createBot(id, botConfig, { provider, store, budget, embedder, logger }));
+  }
 
   const app = express();
   app.disable('x-powered-by');
@@ -55,6 +60,8 @@ function createApp(options = {}) {
           'img-src': ["'self'", 'data:'],
           'connect-src': ["'self'"],
           'frame-ancestors': ["'none'"],
+          // Would break the demo when it is opened over plain http on a local network.
+          ...(production ? {} : { 'upgrade-insecure-requests': null }),
         },
       },
       // The widget script must be loadable from other origins.
@@ -62,9 +69,9 @@ function createApp(options = {}) {
     })
   );
 
-  // ---------- Public, static ----------
+  // ---------- Pages and assets ----------
   app.get('/health', (req, res) => {
-    res.json({ status: 'ok', provider: provider.name, chunks: kb.index.size });
+    res.json({ status: 'ok', provider: provider.name, chunks: bots.get(DEFAULT_BOT).knowledge.index.size });
   });
 
   app.get('/widget.js', (req, res) => {
@@ -72,151 +79,35 @@ function createApp(options = {}) {
     res.sendFile(path.join(PUBLIC_DIR, 'widget.js'));
   });
 
-  if (config.env !== 'production' || process.env.SERVE_DEMO === 'true') {
+  const auth = createAdminAuth(config.security.adminToken);
+  if (config.security.adminToken) {
+    app.use('/admin', express.static(path.join(PUBLIC_DIR, 'admin'), { maxAge: 0 }));
+    app.get('/metrics', auth, (req, res) => res.type('text/plain').send(metrics.render({ budget, bots })));
+  } else {
+    app.use('/admin', (req, res) => fail(res, 404, 'admin_disabled', 'Set ADMIN_TOKEN to enable the dashboard.'));
+  }
+
+  if (!production || process.env.SERVE_DEMO === 'true') {
     app.use(express.static(PUBLIC_DIR, { index: 'demo.html', maxAge: 0 }));
   }
 
   // ---------- API ----------
-  const api = express.Router();
-  api.use(corsMiddleware(config.security.allowedOrigins));
-  api.use(express.json({ limit: '16kb', strict: true }));
+  app.use('/api/admin', createAdminRoutes({ bots, config, store, auth, budget, provider }));
+  app.use('/api', createPublicRoutes({ bots, config, store, handoff: createHandoff({ store, webhook }), logger, metrics }));
 
-  api.get('/config', (req, res) => {
-    res.json({ name: config.bot.name, siteName: config.bot.siteName });
-  });
-
-  const limiter = rateLimit({
-    windowMs: config.security.rateLimitWindowMs,
-    limit: config.security.rateLimitMax,
-    standardHeaders: 'draft-7',
-    legacyHeaders: false,
-    handler: (req, res) =>
-      res.status(429).json({ error: { code: 'rate_limited', message: 'Too many messages. Please wait a moment.' } }),
-  });
-
-  api.post('/chat', limiter, async (req, res, next) => {
-    const wantsStream = req.body?.stream === true || String(req.headers.accept || '').includes('text/event-stream');
-    const controller = new AbortController();
-    res.on('close', () => {
-      if (!res.writableEnded) controller.abort();
-    });
-
-    if (!wantsStream) {
-      try {
-        const result = await service.chat(req.body, { signal: controller.signal, requestId: req.id });
-        return res.json(result);
-      } catch (err) {
-        return next(err);
-      }
-    }
-
-    res.status(200);
-    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-cache, no-transform');
-    res.setHeader('Connection', 'keep-alive');
-    res.setHeader('X-Accel-Buffering', 'no');
-    res.flushHeaders();
-    const send = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
-
-    try {
-      const result = await service.chat(req.body, {
-        signal: controller.signal,
-        requestId: req.id,
-        onToken: (t) => send('token', { t }),
-      });
-      send('done', result);
-    } catch (err) {
-      const { status, body } = toErrorResponse(err, logger, req);
-      send('error', { ...body.error, status });
-    }
-    res.end();
-  });
-
-  api.post('/admin/reload', (req, res) => {
-    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    if (!config.security.adminToken || !safeEqual(token, config.security.adminToken)) {
-      return res.status(401).json({ error: { code: 'unauthorized', message: 'Unauthorized' } });
-    }
-    kb = buildKnowledgeBase(config.content, logger);
-    res.json({ status: 'reloaded', ...kb.report });
-  });
-
-  let crawling = null;
-  async function runCrawl() {
-    if (!config.crawl.url) return { status: 'disabled' };
-    if (crawling) return crawling;
-    crawling = (async () => {
-      const started = Date.now();
-      logger.info('crawl started', { url: config.crawl.url });
-      try {
-        const result = await crawlSite(config.crawl.url, {
-          outDir: config.crawl.outDir,
-          maxPages: config.crawl.maxPages,
-          delayMs: config.crawl.delayMs,
-          include: config.crawl.include,
-          exclude: config.crawl.exclude,
-          allowPrivate: config.crawl.allowPrivate,
-        });
-        kb = buildKnowledgeBase(config.content, logger);
-        const summary = { status: 'ok', pages: result.pages.length, errors: result.errors.length, chunks: kb.index.size, ms: Date.now() - started };
-        logger.info('crawl finished', summary);
-        return summary;
-      } catch (err) {
-        logger.error('crawl failed', { error: err.message });
-        return { status: 'error', error: err.message };
-      } finally {
-        crawling = null;
-      }
-    })();
-    return crawling;
-  }
-
-  api.post('/admin/crawl', async (req, res) => {
-    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    if (!config.security.adminToken || !safeEqual(token, config.security.adminToken)) {
-      return res.status(401).json({ error: { code: 'unauthorized', message: 'Unauthorized' } });
-    }
-    if (!config.crawl.url) return res.status(400).json({ error: { code: 'crawl_disabled', message: 'Set CRAWL_URL first.' } });
-    res.json(await runCrawl());
-  });
-
-  app.use('/api', api);
-
-  app.use((req, res) => res.status(404).json({ error: { code: 'not_found', message: 'Not found' } }));
+  app.use((req, res) => fail(res, 404, 'not_found', 'Not found'));
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
     const { status, body } = toErrorResponse(err, logger, req);
+    if (req.path === '/api/chat' && status >= 500) metrics.count('error');
     res.status(status).json(body);
   });
 
   app.locals.config = config;
-  app.locals.runCrawl = runCrawl;
-  app.locals.reload = () => {
-    kb = buildKnowledgeBase(config.content, logger);
-    return kb.report;
-  };
+  app.locals.store = store;
+  app.locals.bots = bots;
   return app;
-}
-
-function toErrorResponse(err, logger, req) {
-  if (err instanceof InputError) {
-    return { status: 400, body: { error: { code: err.code, message: err.message } } };
-  }
-  if (err?.type === 'entity.too.large') {
-    return { status: 413, body: { error: { code: 'payload_too_large', message: 'Request is too large.' } } };
-  }
-  if (err?.type === 'entity.parse.failed') {
-    return { status: 400, body: { error: { code: 'invalid_json', message: 'Invalid JSON body.' } } };
-  }
-  if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
-    return { status: 504, body: { error: { code: 'timeout', message: 'The assistant took too long. Please try again.' } } };
-  }
-  logger.error('request failed', { requestId: req?.id, error: err?.message, detail: err?.detail });
-  return {
-    status: 502,
-    body: { error: { code: 'upstream_error', message: 'The assistant is unavailable right now. Please try again.' } },
-  };
 }
 
 module.exports = { createApp };
