@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { tokenize, stem } = require('../src/knowledge/tokenizer');
 
 test('tokenize lowercases, removes stopwords and punctuation', () => {
-  assert.deepEqual(tokenize('What is the Shipping cost?'), ['shipp', 'cost']);
+  assert.deepEqual(tokenize('What is the Shipping cost?'), ['ship', 'cost']);
 });
 
 test('tokenize keeps numbers and unicode letters', () => {

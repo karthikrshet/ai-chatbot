@@ -26,7 +26,10 @@ function stem(word) {
   for (const [suffix, repl] of rules) {
     if (word.endsWith(suffix) && word.length - suffix.length >= 3) {
       if (suffix === 's' && word.endsWith('ss')) return word;
-      return word.slice(0, -suffix.length) + repl;
+      const base = word.slice(0, -suffix.length) + repl;
+      // shipping -> ship, but keep roll(ing), press(ed), buzz(ing).
+      if ((suffix === 'ing' || suffix === 'ed') && /([bdfgkmnprt])\1$/.test(base)) return base.slice(0, -1);
+      return base;
     }
   }
   return word;
