@@ -32,7 +32,7 @@ curl -X POST https://chat.your-domain.com/api/admin/crawl -H "Authorization: Bea
 ## How it works
 
 1. Reads `robots.txt` and follows its rules for `AIChatbot-Crawler` / `*`.
-2. Seeds the queue from your `sitemap.xml` (or the `Sitemap:` lines in robots.txt).
+2. Seeds the queue from your `sitemap.xml` (or the `Sitemap:` lines in robots.txt), including sitemap indexes as used by WordPress and Shopify.
 3. Follows links breadth-first — **same origin only**, never other websites.
 4. Skips images, PDFs, CSS/JS, `rel="nofollow"` links and pages with `<meta name="robots" content="noindex">`.
 5. Extracts the main content (`<main>`/`<article>`), dropping nav, header, footer,
@@ -43,7 +43,7 @@ curl -X POST https://chat.your-domain.com/api/admin/crawl -H "Authorization: Bea
 
 | Protection | Detail |
 |---|---|
-| SSRF guard | Refuses URLs resolving to private/loopback/link-local IPs (e.g. `169.254.169.254` cloud metadata), checked on **every redirect hop** |
+| SSRF guard | Refuses URLs resolving to private/loopback/link-local IPs (e.g. `169.254.169.254` cloud metadata), checked on **every redirect hop** and again when the connection is opened |
 | Same-origin | Never leaves the starting domain |
 | Size cap | 2 MB per page, 10 s timeout, max 5 redirects |
 | Politeness | 500 ms delay between requests (`CRAWL_DELAY_MS`) |
