@@ -6,6 +6,12 @@ const STOPWORDS = new Set(
   where which who why will with would you your yours about also any just more most not no only other some
   such very should may might must shall am been being here hers him his her he she us ours`.split(/\s+/)
 );
+// Function words of other common languages (only ones that are not English words too).
+for (const w of `है हैं हो था थी थे का की के को से में पर और या यह वह ये वे क्या कब कहाँ कौन कैसे कितना कितने कितनी आप मैं हम मेरा मेरी आपका आपकी कर करते करना सकते सकता
+  el los las una unos del por para con que qué cómo cuánto cuánta cuándo dónde es está son su sus
+  le les des du une est sont dans pour avec sur quel quelle quels combien quand où comment vous votre
+  der das den dem ein eine einen ist sind und oder mit für wie viel wann wo ihr ihre ich
+  os uma do da dos das em com são você qual quanto quando onde`.split(/\s+/)) STOPWORDS.add(w);
 
 /**
  * Light suffix stripper (a much smaller cousin of the Porter stemmer).

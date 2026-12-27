@@ -2,6 +2,17 @@
 
 const { tokenize } = require('./tokenizer');
 
+/**
+ * Everyday words for the same thing on business websites. Kept short on
+ * purpose: embeddings (EMBEDDINGS_PROVIDER) cover meaning in general.
+ */
+const SYNONYMS = new Map();
+for (const group of ['price pricing cost fee charge', 'delivery shipping postage dispatch', 'refund return', 'cancel terminate', 'buy purchase', 'phone telephone call', 'hours opening', 'cafe shop store location address']) {
+  const terms = [...new Set(tokenize(group))];
+  for (const t of terms) SYNONYMS.set(t, terms.filter((other) => other !== t));
+}
+const SYNONYM_WEIGHT = 0.4;
+
 /** True when a and b differ by one insert, delete, replace or swap. */
 function withinOneEdit(a, b) {
   if (a.length > b.length) [a, b] = [b, a];
@@ -70,7 +81,17 @@ class BM25Index {
 
   search(query, { topK = 4, minScore = 0 } = {}) {
     if (this.docs.length === 0) return [];
-    const terms = [...new Set(tokenize(query))].map((t) => this.resolve(t)).filter(Boolean);
+    const weights = new Map();
+    const want = (term, weight) => weights.set(term, Math.max(weight, weights.get(term) || 0));
+    for (const word of tokenize(query)) {
+      const found = this.resolve(word);
+      if (found) want(found.term, found.weight);
+      for (const other of SYNONYMS.get(found?.term || word) || []) if (this.df.has(other)) want(other, SYNONYM_WEIGHT);
+    }
+    if (/\bhow much\b/i.test(query)) {
+      for (const t of tokenize('cost price')) if (this.df.has(t)) want(t, SYNONYM_WEIGHT);
+    }
+    const terms = [...weights].map(([term, weight]) => ({ term, weight }));
     if (terms.length === 0) return [];
     const avgdl = this.avgdl || 1;
     const scored = [];
@@ -101,4 +122,4 @@ class BM25Index {
   }
 }
 
-module.exports = { BM25Index, withinOneEdit };
+module.exports = { BM25Index, withinOneEdit, SYNONYMS };

@@ -30,7 +30,7 @@ test('singular and plural forms match', () => {
 });
 
 test('keeps vowel signs attached in Indic scripts', () => {
-  assert.deepEqual(tokenize('शिपिंग कितने'), ['शिपिंग', 'कितने']);
+  assert.deepEqual(tokenize('शिपिंग कितने की है'), ['शिपिंग']);
   assert.deepEqual(tokenize('கப்பல்'), ['கப்பல்']);
 });
 
