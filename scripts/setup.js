@@ -63,7 +63,7 @@ async function main() {
 
   const env = buildEnv({ siteName, origin, provider, apiKey, crawl, analytics });
   fs.writeFileSync(TARGET, env, { mode: 0o600, flag: 'wx' });
-  console.log(`\nSaved .env. Start with: npm start\nDashboard: http://localhost:8787/admin/\nDashboard token: ${env.match(/^ADMIN_TOKEN=(.*)$/m)[1]}\n`);
+  console.log(`\nSaved .env. Start with: npm start\nDashboard: http://localhost:8787/admin/\nTo sign in, copy ADMIN_TOKEN from the .env file.\n`);
 }
 
 if (require.main === module) main();

@@ -51,7 +51,7 @@ npm run setup
 npm start
 ```
 
-This creates `.env` with strong secrets and prints the token for your dashboard at <http://localhost:8787/admin/>.
+This creates `.env` with strong secrets. Your dashboard is at <http://localhost:8787/admin/>; sign in with the `ADMIN_TOKEN` from that file.
 
 ### Your content
 

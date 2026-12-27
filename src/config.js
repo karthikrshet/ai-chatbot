@@ -24,6 +24,20 @@ function loadDotEnv(file = path.join(process.cwd(), '.env')) {
   }
 }
 
+// Every setting the app reads. Nothing else from the environment is touched.
+const SETTINGS = `
+  ADMIN_TOKEN ALLOWED_ORIGINS ANALYTICS ANTHROPIC_API_KEY BOTS_FILE BOT_FALLBACK BOT_LANGUAGE BOT_NAME
+  BOT_PERSONA CACHE_MAX CACHE_TTL_SECONDS CHUNK_OVERLAP CHUNK_SIZE CONTENT_DIR CRAWL_ALLOW_PRIVATE
+  CRAWL_DELAY_MS CRAWL_EXCLUDE CRAWL_INCLUDE CRAWL_INTERVAL_HOURS CRAWL_MAX_PAGES CRAWL_OUT_DIR CRAWL_URL
+  DAILY_LLM_LIMIT DATABASE_FILE EMBEDDINGS_API_KEY EMBEDDINGS_BASE_URL EMBEDDINGS_MODEL EMBEDDINGS_PROVIDER
+  HANDOFF_ENABLED HANDOFF_WEBHOOK_SECRET HANDOFF_WEBHOOK_URL HISTORY_SECRET HOST INJECTION_MODE
+  INJECTION_THRESHOLD LLM_API_KEY LLM_BASE_URL LLM_FALLBACK_API_KEY LLM_FALLBACK_BASE_URL LLM_FALLBACK_MODEL
+  LLM_FALLBACK_PROVIDER LLM_MAX_TOKENS LLM_MODEL LLM_PROVIDER LLM_REASONING_EFFORT LLM_RETRIES
+  LLM_TEMPERATURE LLM_TIMEOUT_MS LOG_LEVEL LOG_MESSAGES MAX_HISTORY MAX_MESSAGE_CHARS MIN_SCORE
+  MIN_SIMILARITY MOCK_DELAY_MS NODE_ENV OPENAI_API_KEY PORT RATE_LIMIT_MAX RATE_LIMIT_WINDOW_MS
+  REDACT_PII_FOR_LLM RETENTION_DAYS SITE_NAME TOP_K TRUST_PROXY
+`.trim().split(/\s+/);
+
 const DEFAULT_MODELS = {
   openai: 'gpt-6-luna',
   anthropic: 'claude-haiku-5-5',
@@ -60,7 +74,7 @@ function bool(value, fallback) {
  */
 function loadConfig(overrides = {}) {
   loadDotEnv();
-  const env = { ...process.env, ...overrides.env };
+  const env = Object.fromEntries(SETTINGS.map((name) => [name, overrides.env && name in overrides.env ? overrides.env[name] : process.env[name]]));
 
   const provider = (env.LLM_PROVIDER || 'mock').toLowerCase();
   const embeddingsProvider = (env.EMBEDDINGS_PROVIDER || '').toLowerCase().replace(/^off$/, '');
@@ -188,6 +202,7 @@ function loadConfig(overrides = {}) {
 
 function deepMerge(target, source) {
   for (const [key, value] of Object.entries(source)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       target[key] = deepMerge(target[key] || {}, value);
     } else {
@@ -239,4 +254,4 @@ function validateConfig(config) {
   return errors;
 }
 
-module.exports = { deepMerge, loadConfig, validateConfig, loadDotEnv };
+module.exports = { SETTINGS, deepMerge, loadConfig, validateConfig, loadDotEnv };

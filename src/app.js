@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const express = require('express');
@@ -74,9 +75,11 @@ async function createApp(options = {}) {
     res.json({ status: 'ok', provider: provider.name, chunks: bots.get(DEFAULT_BOT).knowledge.index.size });
   });
 
+  // Kept in memory: this is the busiest address, loaded on every page view.
+  const widget = fs.readFileSync(path.join(PUBLIC_DIR, 'widget.js'));
   app.get('/widget.js', (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=300');
-    res.sendFile(path.join(PUBLIC_DIR, 'widget.js'));
+    res.type('text/javascript').send(widget);
   });
 
   const auth = createAdminAuth(config.security.adminToken);

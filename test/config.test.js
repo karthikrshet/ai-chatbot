@@ -32,3 +32,14 @@ test('production requires origins and history secret', () => {
   assert.ok(errors.some((e) => e.includes('ALLOWED_ORIGINS')));
   assert.ok(errors.some((e) => e.includes('HISTORY_SECRET')));
 });
+
+test('every setting that is read is declared, and documented settings exist', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { SETTINGS } = require('../src/config');
+  const root = path.join(__dirname, '..');
+  const used = new Set([...fs.readFileSync(path.join(root, 'src/config.js'), 'utf8').matchAll(/\benv\.([A-Z][A-Z0-9_]+)/g)].map((m) => m[1]));
+  assert.deepEqual([...used].filter((name) => !SETTINGS.includes(name)), []);
+  const documented = [...fs.readFileSync(path.join(root, '.env.example'), 'utf8').matchAll(/^#? ?([A-Z][A-Z0-9_]+)=/gm)].map((m) => m[1]);
+  assert.deepEqual(documented.filter((name) => !SETTINGS.includes(name)), []);
+});
