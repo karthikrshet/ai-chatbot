@@ -12,31 +12,54 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        node: [20, 22]
+        node: [22, 24, 26]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - name: Answer quality and attack detection
+        run: npm run eval -- --min 0.75
       - run: npm audit --omit=dev --audit-level=high
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: pip install playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 e2e/test_browser.py
 
   docker:
     runs-on: ubuntu-latest
     needs: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t ai-chatbot:ci .
-      - name: Smoke test container
+      - name: Smoke test with production settings
         run: |
-          docker run -d --name chatbot-smoke -p 8787:8787 -e NODE_ENV=development ai-chatbot:ci
+          docker run -d --name chatbot-smoke -p 8787:8787 \
+            --read-only --tmpfs /tmp -v chatbot-data:/app/data -v chatbot-content:/app/content \
+            --cap-drop ALL --security-opt no-new-privileges \
+            -e ALLOWED_ORIGINS=https://example.com -e HISTORY_SECRET=ci -e ADMIN_TOKEN=ci-admin-token-0123 \
+            ai-chatbot:ci
           for i in $(seq 1 20); do curl -fs localhost:8787/health && break; sleep 1; done
           curl -fs -X POST localhost:8787/api/chat -H 'content-type: application/json' \
-            -d '{"message":"How much is shipping?"}' | grep -q reply
+            -d '{"message":"How much is shipping?"}' | grep -q '5.95'
+          curl -fs localhost:8787/api/admin/overview -H 'Authorization: Bearer ci-admin-token-0123' | grep -q '"answered":1'
+          curl -fs -X POST localhost:8787/api/admin/content -H 'Authorization: Bearer ci-admin-token-0123' \
+            -H 'content-type: application/json' -d '{"title":"Parking","text":"Free parking is behind the cafe."}'
+          docker logs chatbot-smoke
           docker rm -f chatbot-smoke
 
   react-example:
@@ -45,9 +68,9 @@ jobs:
       run:
         working-directory: examples/react
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-      - run: npm install
+          node-version: 24
+      - run: npm ci
       - run: npm run build
