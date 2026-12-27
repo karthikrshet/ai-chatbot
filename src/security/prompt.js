@@ -46,7 +46,7 @@ function formatSources(contexts, boundary) {
   if (!contexts.length) return `<sources-${boundary}>\n(no matching content found)\n</sources-${boundary}>`;
   const body = contexts
     .map((c, i) => {
-      const label = [c.title, c.heading].filter(Boolean).join(' › ');
+      const label = neutralize([c.title, c.heading].filter(Boolean).join(' › '), boundary);
       const url = c.url ? ` url="${c.url}"` : '';
       return `[${i + 1}] ${label}${url}\n${neutralize(c.text, boundary)}`;
     })

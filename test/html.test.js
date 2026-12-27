@@ -29,3 +29,14 @@ test('turns list items into bullet lines', () => {
   const { text } = htmlToText('<ul><li>One</li><li>Two</li></ul>');
   assert.match(text, /- One\n+- Two/);
 });
+
+test('keeps visible elements whose class mentions "hidden"', () => {
+  const { text } = htmlToText('<div class="overflow-hidden"><p>Open until 6pm</p></div><p class="hidden-print">Call us</p>');
+  assert.match(text, /Open until 6pm/);
+  assert.match(text, /Call us/);
+});
+
+test('drops everything nested inside a hidden element', () => {
+  const { text } = htmlToText('<div hidden><div>one</div><div>two</div> three</div><p>Visible</p>');
+  assert.equal(text, 'Visible');
+});
