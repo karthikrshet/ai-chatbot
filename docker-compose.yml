@@ -6,9 +6,18 @@ services:
     ports:
       - "8787:8787"
     env_file: .env
+    environment:
+      CONTENT_DIR: /app/content
+      DATABASE_FILE: /app/data/chatbot.db
     volumes:
-      # Your own content (Markdown, HTML, TXT, JSON) — edit without rebuilding
+      # Your own content (Markdown, HTML, TXT, JSON, PDF, Word). The container
+      # user (uid 1000) needs write access for the crawler and the dashboard.
       - ./content:/app/content
+      # Chat records and contact requests
+      - data:/app/data
+      # Several bots: uncomment and set BOTS_FILE=/app/bots.json in .env
+      # - ./bots.json:/app/bots.json:ro
+      # - ./bots:/app/bots
     read_only: true
     tmpfs:
       - /tmp
@@ -16,3 +25,6 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+
+volumes:
+  data:
