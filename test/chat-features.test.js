@@ -8,6 +8,7 @@ const { smallTalk } = require('../src/chat/smalltalk');
 const { safeStreamEnd } = require('../src/security/output');
 const { Retriever } = require('../src/knowledge/retriever');
 const { buildKnowledgeBase } = require('../src/knowledge/loader');
+const { createMockProvider } = require('../src/llm/mock');
 const { createLogger } = require('../src/logger');
 const { testConfig } = require('./helpers');
 
@@ -126,4 +127,16 @@ test('a storage failure does not cost the visitor their answer', async () => {
   };
   const r = await setup({ store }).chat({ message: 'What does the Pro plan cost?' });
   assert.match(r.reply, /\$29/);
+});
+
+test('an answer cut off by a leaving visitor is not cached or recorded', async () => {
+  const records = [];
+  const provider = createMockProvider({ delayMs: 5, fallback: 'F' });
+  const { chat } = setup({ provider, store: { recordMessage: (m) => records.push(m) } });
+  const controller = new AbortController();
+  setTimeout(() => controller.abort(), 12);
+  await assert.rejects(() => chat({ message: 'What does the Pro plan cost?' }, { signal: controller.signal }), { name: 'AbortError' });
+  assert.equal(records.length, 0);
+  const full = await chat({ message: 'What does the Pro plan cost?' });
+  assert.match(full.reply, /priority support\.$/);
 });

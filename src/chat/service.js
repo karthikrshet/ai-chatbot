@@ -66,6 +66,8 @@ function createChatService({ id = 'default', config, provider, getRetriever, sto
       const end = onToken ? safeStreamEnd(raw, raw.length - HOLD_BACK) : 0;
       if (end > 0) emit(sanitizeOutput(raw.slice(0, end), { allowedUrls }));
     }
+    // An interrupted answer is incomplete: never record or cache it.
+    request.signal?.throwIfAborted();
     const reply = sanitizeOutput(raw, { allowedUrls });
     emit(reply);
     return reply;
