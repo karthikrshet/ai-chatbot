@@ -25,8 +25,8 @@ function loadDotEnv(file = path.join(process.cwd(), '.env')) {
 }
 
 const DEFAULT_MODELS = {
-  openai: 'gpt-4o-mini',
-  anthropic: 'claude-haiku-4-5',
+  openai: 'gpt-6-luna',
+  anthropic: 'claude-haiku-5-5',
   ollama: 'llama3.2',
   mock: 'mock',
 };
@@ -63,6 +63,7 @@ function loadConfig(overrides = {}) {
   const env = { ...process.env, ...overrides.env };
 
   const provider = (env.LLM_PROVIDER || 'mock').toLowerCase();
+  const fallbackProvider = (env.LLM_FALLBACK_PROVIDER || '').toLowerCase();
 
   const config = {
     port: int(env.PORT, 8787),
@@ -95,10 +96,21 @@ function loadConfig(overrides = {}) {
       model: env.LLM_MODEL || DEFAULT_MODELS[provider] || 'mock',
       baseUrl: env.LLM_BASE_URL || DEFAULT_BASE_URLS[provider] || '',
       maxTokens: int(env.LLM_MAX_TOKENS, 600),
-      temperature: Number(env.LLM_TEMPERATURE || 0.2),
+      temperature: env.LLM_TEMPERATURE ? Number(env.LLM_TEMPERATURE) : undefined,
+      reasoningEffort: (env.LLM_REASONING_EFFORT || '').toLowerCase(),
+      retries: int(env.LLM_RETRIES, 1),
       timeoutMs: int(env.LLM_TIMEOUT_MS, 30000),
       // Word delay for the offline mock provider (demo typing effect).
       mockDelayMs: int(env.MOCK_DELAY_MS, 12),
+      // Optional second provider, used when the first one is down.
+      fallback: fallbackProvider
+        ? {
+            provider: fallbackProvider,
+            apiKey: env.LLM_FALLBACK_API_KEY || (fallbackProvider === provider ? env.LLM_API_KEY : '') || '',
+            model: env.LLM_FALLBACK_MODEL || DEFAULT_MODELS[fallbackProvider] || 'mock',
+            baseUrl: env.LLM_FALLBACK_BASE_URL || DEFAULT_BASE_URLS[fallbackProvider] || '',
+          }
+        : null,
     },
 
     security: {
@@ -157,6 +169,13 @@ function validateConfig(config) {
   }
   if (['openai', 'anthropic'].includes(config.llm.provider) && !config.llm.apiKey) {
     errors.push(`LLM_API_KEY is required for provider "${config.llm.provider}"`);
+  }
+  const fallback = config.llm.fallback;
+  if (fallback && !['mock', 'openai', 'anthropic', 'ollama'].includes(fallback.provider)) {
+    errors.push(`Unknown LLM_FALLBACK_PROVIDER "${fallback.provider}"`);
+  }
+  if (fallback && ['openai', 'anthropic'].includes(fallback.provider) && !fallback.apiKey) {
+    errors.push(`LLM_FALLBACK_API_KEY is required for fallback provider "${fallback.provider}"`);
   }
   if (!['block', 'flag'].includes(config.security.injectionMode)) {
     errors.push('INJECTION_MODE must be "block" or "flag"');
