@@ -32,6 +32,15 @@ function stem(word) {
   return word;
 }
 
+// Scripts written without spaces between words are indexed as character pairs.
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}]/u;
+
+function bigrams(word) {
+  const chars = [...word];
+  if (chars.length < 3) return [word];
+  return chars.slice(0, -1).map((c, i) => c + chars[i + 1]);
+}
+
 /**
  * Unicode-aware tokenizer: lowercases, splits on non letters/numbers,
  * removes stopwords and applies stemming.
@@ -41,10 +50,17 @@ function tokenize(text) {
   const words = String(text)
     .toLowerCase()
     .normalize('NFKC')
-    .split(/[^\p{L}\p{N}]+/u)
+    // Zero-width (non-)joiners only affect rendering in Indic/Persian text.
+    .replace(/[\u200C\u200D]/g, '')
+    // \p{M} keeps vowel signs attached: without it "शिपिंग" falls apart.
+    .split(/[^\p{L}\p{N}\p{M}]+/u)
     .filter(Boolean);
   const out = [];
   for (const w of words) {
+    if (UNSPACED.test(w)) {
+      out.push(...bigrams(w));
+      continue;
+    }
     if (STOPWORDS.has(w)) continue;
     if (w.length === 1 && !/\p{N}/u.test(w)) continue;
     out.push(stem(w));

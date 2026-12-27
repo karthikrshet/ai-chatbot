@@ -2,6 +2,18 @@
 
 const { tokenize } = require('./tokenizer');
 
+/** True when a and b differ by one insert, delete, replace or swap. */
+function withinOneEdit(a, b) {
+  if (a.length > b.length) [a, b] = [b, a];
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length === b.length) {
+    if (a.slice(i + 1) === b.slice(i + 1)) return true;
+    return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+  }
+  return a.slice(i) === b.slice(i + 1);
+}
+
 /**
  * In-memory Okapi BM25 index. Fast (sub-millisecond for thousands of chunks),
  * dependency-free, and needs no embedding API, so your content never leaves
@@ -13,7 +25,8 @@ class BM25Index {
     this.b = b;
     this.docs = [];
     this.df = new Map();
-    this.avgdl = 0;
+    this.totalLength = 0;
+    this.fuzzyCache = new Map();
   }
 
   add(doc) {
@@ -22,7 +35,32 @@ class BM25Index {
     for (const t of tokens) tf.set(t, (tf.get(t) || 0) + 1);
     for (const t of tf.keys()) this.df.set(t, (this.df.get(t) || 0) + 1);
     this.docs.push({ ...doc, tf, length: tokens.length });
-    this.avgdl = this.docs.reduce((a, d) => a + d.length, 0) / this.docs.length;
+    this.totalLength += tokens.length;
+    this.fuzzyCache.clear();
+  }
+
+  get avgdl() {
+    return this.docs.length ? this.totalLength / this.docs.length : 0;
+  }
+
+  /**
+   * Resolve a query term to an indexed term. Unknown words of 5+ letters are
+   * matched to the closest known word one edit away ("shiping" -> "shipping").
+   */
+  resolve(term) {
+    if (this.df.has(term)) return { term, weight: 1 };
+    if (term.length < 5 || /\p{N}/u.test(term)) return null;
+    if (this.fuzzyCache.has(term)) return this.fuzzyCache.get(term);
+    let best = null;
+    for (const candidate of this.df.keys()) {
+      if (Math.abs(candidate.length - term.length) > 1 || candidate.length < 4) continue;
+      if (!withinOneEdit(term, candidate)) continue;
+      if (!best || this.df.get(candidate) > this.df.get(best)) best = candidate;
+    }
+    const result = best ? { term: best, weight: 0.7 } : null;
+    if (this.fuzzyCache.size > 5000) this.fuzzyCache.clear();
+    this.fuzzyCache.set(term, result);
+    return result;
   }
 
   idf(term) {
@@ -31,16 +69,18 @@ class BM25Index {
   }
 
   search(query, { topK = 4, minScore = 0 } = {}) {
-    const terms = [...new Set(tokenize(query))];
-    if (terms.length === 0 || this.docs.length === 0) return [];
+    if (this.docs.length === 0) return [];
+    const terms = [...new Set(tokenize(query))].map((t) => this.resolve(t)).filter(Boolean);
+    if (terms.length === 0) return [];
+    const avgdl = this.avgdl || 1;
     const scored = [];
     for (const doc of this.docs) {
       let score = 0;
-      for (const term of terms) {
+      for (const { term, weight } of terms) {
         const f = doc.tf.get(term);
         if (!f) continue;
-        const norm = 1 - this.b + this.b * (doc.length / (this.avgdl || 1));
-        score += this.idf(term) * ((f * (this.k1 + 1)) / (f + this.k1 * norm));
+        const norm = 1 - this.b + this.b * (doc.length / avgdl);
+        score += weight * this.idf(term) * ((f * (this.k1 + 1)) / (f + this.k1 * norm));
       }
       if (score > minScore) scored.push({ doc, score });
     }
@@ -61,4 +101,4 @@ class BM25Index {
   }
 }
 
-module.exports = { BM25Index };
+module.exports = { BM25Index, withinOneEdit };

@@ -28,3 +28,12 @@ test('stem strips common suffixes but keeps short words', () => {
 test('singular and plural forms match', () => {
   assert.deepEqual(tokenize('refund'), tokenize('refunds'));
 });
+
+test('keeps vowel signs attached in Indic scripts', () => {
+  assert.deepEqual(tokenize('शिपिंग कितने'), ['शिपिंग', 'कितने']);
+  assert.deepEqual(tokenize('கப்பல்'), ['கப்பல்']);
+});
+
+test('indexes unspaced scripts as character pairs', () => {
+  assert.deepEqual(tokenize('配送料金'), ['配送', '送料', '料金']);
+});
