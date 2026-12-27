@@ -6,6 +6,7 @@ data
 bots
 bots.json
 docs
+dashboard
 test
 e2e
 evals

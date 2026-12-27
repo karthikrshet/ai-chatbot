@@ -46,7 +46,8 @@ def new_page(browser, errors, **options):
     page = browser.new_context(**options).new_page()
     page.add_init_script(OPEN_SHADOW)
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "favicon" not in m.text else None)
+    # Expected: the wrong token (401) and the interrupted request.
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "401" not in m.text and "ERR_FAILED" not in m.text else None)
     return page
 
 
@@ -81,6 +82,15 @@ def visitor(browser, errors):
     page.get_by_role("button", name="Send", exact=True).click()
     expect(page.get_by_text("Thank you! Your message was sent.")).to_be_visible()
 
+    # Connection lost: the question can be sent again.
+    page.route("**/api/chat*", lambda route: route.abort())
+    ask(page, "Can I pause my subscription?")
+    expect(page.get_by_text("Could not connect")).to_be_visible()
+    page.unroute("**/api/chat*")
+    page.get_by_role("button", name="Try again").click()
+    expect(page.get_by_text("You can pause, skip a delivery or cancel")).to_be_visible()
+    expect(page.get_by_text("Could not connect")).to_have_count(0)
+
     # The chat survives a page change.
     page.reload()
     page.get_by_role("button", name="Open chat").click()
@@ -90,46 +100,64 @@ def visitor(browser, errors):
     return page
 
 
-def owner(browser, errors):
-    page = new_page(browser, errors, viewport={"width": 1280, "height": 900})
+def sign_in(page):
     page.goto(f"{URL}/admin/")
+    page.get_by_label("Admin token").fill("wrong token")
+    page.get_by_role("button", name="Sign in").click()
+    expect(page.get_by_role("alert")).to_contain_text("not correct")
     page.get_by_label("Admin token").fill(TOKEN)
     page.get_by_role("button", name="Sign in").click()
-    expect(page.get_by_role("heading", name="Overview")).to_be_visible()
 
-    nav = page.get_by_role("navigation")
-    nav.get_by_role("button", name="Unanswered").click()
-    item = page.locator(".item", has_text="Do you offer gift wrapping?")
-    item.get_by_role("button", name="Answer", exact=True).click()
-    item.get_by_label("Answer", exact=True).fill("Yes, gift wrapping costs $4 per order.")
-    item.get_by_role("button", name="Save answer").click()
-    expect(page.get_by_text("Nothing open")).to_be_visible()
 
-    nav.get_by_role("button", name="Contacts").click()
-    expect(page.get_by_text("Reply to ana@example.com")).to_be_visible()
-    nav.get_by_role("button", name="Conversations").click()
-    page.get_by_role("button", name="How much is shipping?").click()
-    expect(page.get_by_text("Blocked as an attack")).to_be_visible()
+def go(page, name):
+    page.get_by_role("navigation").get_by_role("link", name=name).click()
 
-    nav.get_by_role("button", name="Content").click()
-    page.get_by_label("Test a question").fill("gift wrapping")
-    page.get_by_role("button", name="Search").click()
-    expect(page.get_by_text("costs $4 per order").first).to_be_visible()
-    nav.get_by_role("button", name="Install").click()
-    expect(page.locator("pre")).to_contain_text("/widget.js")
+
+def owner(browser, errors):
+    page = new_page(browser, errors, viewport={"width": 1280, "height": 900})
+    sign_in(page)
+    expect(page.get_by_role("heading", name="One question needs your answer")).to_be_visible()
+    card = page.locator(".qa", has_text="Do you offer gift wrapping?")
+    card.get_by_role("button", name="Write answer").click()
+    card.get_by_label("Your answer").fill("Yes, gift wrapping costs $4 per order.")
+    card.get_by_role("button", name="Save answer").click()
+    expect(page.get_by_role("heading", name="Every question has an answer.")).to_be_visible()
+
+    go(page, "Messages")
+    expect(page.get_by_role("link", name="Reply")).to_have_attribute("href", "mailto:ana@example.com")
+    page.get_by_role("button", name="Mark as done").click()
+    expect(page.get_by_text("No new messages")).to_be_visible()
+
+    go(page, "Chats")
+    page.get_by_role("link", name="How much is shipping?").click()
+    expect(page.get_by_text("Refused as an attempt to manipulate the bot")).to_be_visible()
+
+    go(page, "Content")
+    page.get_by_label("Question").fill("gift wrapping")
+    page.get_by_role("button", name="Ask", exact=True).click()
+    expect(page.locator(".try .answered")).to_contain_text("$4 per order")
+    page.get_by_role("button", name="Add page").click()
+    page.get_by_label("Title").fill("Parking")
+    page.get_by_label("Text", exact=True).fill("Parking is free behind the cafe.")
+    page.get_by_role("button", name="Save page").click()
+    page.get_by_role("button", name="Delete Parking").click()
+    page.get_by_role("button", name="Delete page").click()
+    expect(page.get_by_role("button", name="Delete Parking")).to_have_count(0)
+
+    go(page, "Setup")
+    page.get_by_label("Title").fill("Ask Ember")
+    expect(page.locator("pre")).to_contain_text('data-title="Ask Ember"')
+    expect(page.frame_locator("iframe").get_by_text("Ask Ember")).to_be_visible()
 
 
 def phone(browser, errors):
-    page = new_page(browser, errors, viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, color_scheme="dark")
-    page.goto(f"{URL}/admin/")
-    page.get_by_label("Admin token").fill(TOKEN)
-    page.get_by_role("button", name="Sign in").click()
-    expect(page.get_by_role("heading", name="Overview")).to_be_visible()
-    for tab in ["Unanswered", "Conversations", "Contacts", "Content", "Install", "Overview"]:
-        page.get_by_role("navigation").get_by_role("button", name=tab).click()
-        expect(page.get_by_role("heading", name=tab, exact=True)).to_be_visible()
+    page = new_page(browser, errors, viewport={"width": 360, "height": 780}, is_mobile=True, has_touch=True, color_scheme="dark")
+    sign_in(page)
+    for name in ["Questions", "Chats", "Messages", "Content", "Setup", "Home"]:
+        go(page, name)
+        expect(page.get_by_role("main").get_by_role("heading").first).to_be_visible()
         overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
-        assert overflow <= 0, f"{tab} is {overflow}px too wide on a phone"
+        assert overflow <= 0, f"{name} is {overflow}px too wide on a phone"
 
 
 def main():
