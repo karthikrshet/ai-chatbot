@@ -34,8 +34,9 @@ function createPublicRoutes({ bots, config, store, handoff, logger, metrics }) {
   // Eight turns of history with long answers need about 40 KB.
   api.use(express.json({ limit: '64kb', strict: true }));
 
-  const limiter = (windowMs, limit) =>
+  const limiter = (windowMs, limit, options) =>
     rateLimit({
+      ...options,
       windowMs,
       limit,
       standardHeaders: 'draft-7',
@@ -106,7 +107,7 @@ function createPublicRoutes({ bots, config, store, handoff, logger, metrics }) {
     return res.json({ status: 'ok' });
   });
 
-  api.post('/contact', limiter(3_600_000, 5), async (req, res, next) => {
+  api.post('/contact', limiter(3_600_000, 5, { skipFailedRequests: true }), async (req, res, next) => {
     if (!config.handoff.enabled) return fail(res, 404, 'contact_disabled', 'Contact requests are not enabled.');
     try {
       await handoff.submit(req.body, { ...visitor(req), bot: req.bot.id, siteName: req.bot.config.bot.siteName });

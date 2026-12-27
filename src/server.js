@@ -1,6 +1,13 @@
 #!/usr/bin/env node
 'use strict';
 
+// Node marks its built-in SQLite as experimental and says so on every start.
+// Hide only that notice.
+const { emitWarning } = process;
+process.emitWarning = (warning, ...rest) => {
+  if (!String(warning).startsWith('SQLite is an experimental feature')) emitWarning.call(process, warning, ...rest);
+};
+
 const { loadConfig, validateConfig } = require('./config');
 const { createLogger } = require('./logger');
 const { createApp } = require('./app');
