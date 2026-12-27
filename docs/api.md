@@ -113,6 +113,7 @@ Send `Authorization: Bearer $ADMIN_TOKEN`. After 10 wrong tokens an address has 
 | `POST /api/admin/content` | `{ title, text, url? }` adds or updates a page |
 | `DELETE /api/admin/content?source=…` | Deletes a page made in the dashboard |
 | `GET /api/admin/search?q=…` | What the bot would find |
+| `POST /api/admin/try` | `{ message }` asks the bot without counting in the statistics |
 | `POST /api/admin/reload` | Read `content/` again after changing files |
 | `POST /api/admin/crawl` | Read the website now |
 | `GET /metrics` | Prometheus metrics |

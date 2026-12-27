@@ -80,7 +80,7 @@ All options, including a backup provider and search by meaning: [docs/providers.
 <script
   src="https://chat.your-domain.com/widget.js"
   data-title="Ask us anything"
-  data-color="#4f46e5"
+  data-color="#007a99"
   data-theme="auto"
   data-suggestions="How much is shipping?|What is your return policy?"
   defer
@@ -89,19 +89,26 @@ All options, including a backup provider and search by meaning: [docs/providers.
 
 Then allow your website on the server: `ALLOWED_ORIGINS=https://www.your-site.com`
 
-The dashboard's **Install** page writes this code for you. Step-by-step guides for each platform and all options are in [docs/integrations.md](docs/integrations.md).
+The dashboard's **Setup** page writes this code for you, with a live preview. Step-by-step guides for each platform and all options are in [docs/integrations.md](docs/integrations.md).
 
 **React:** copy [`AIChatbot.jsx`](examples/react/src/AIChatbot.jsx) and use `<AIChatbot server="https://chat.your-domain.com" />`. There is a [complete example](examples/react) with `lucide-react`.
 
 ## Dashboard
 
-Set `ADMIN_TOKEN` and open `/admin/`.
+Set `ADMIN_TOKEN` and open `/admin/`. It starts with the questions your chatbot could not answer.
 
-| See how it is doing | Teach it new answers |
+| Write an answer once, and the chatbot knows it | Choose a look and copy the code |
 |---|---|
-| ![Dashboard with number of messages, share answered and a chart per day](docs/screenshots/08-dashboard.png) | ![List of unanswered questions with a form to answer one](docs/screenshots/09-answer-questions.png) |
+| ![Open questions with a form to answer the first one](docs/screenshots/09-answer-questions.png) | ![Settings for title, color and theme next to a live preview of the chat](docs/screenshots/11-setup.png) |
 
-You can also read conversations, reply to contact requests, edit content and test what the bot finds. Seeing what visitors ask needs `ANALYTICS=full`; please mention it in your privacy policy.
+<details>
+<summary>The whole start page, with numbers</summary>
+
+![Open questions, share of answered questions, ratings, and a chart of questions per day](docs/screenshots/08-dashboard.png)
+
+</details>
+
+You can also read chats, reply to messages, edit content and ask the bot a test question. Seeing what visitors ask needs `ANALYTICS=full`; please mention it in your privacy policy.
 
 ## Screenshots
 
@@ -186,6 +193,7 @@ HTTPS, Nginx and backups: [docs/deployment.md](docs/deployment.md). Upgrading fr
 npm run dev                     # restarts on changes
 npm test                        # unit and API tests
 npm run eval                    # answer quality and attack detection
+npm run build:dashboard         # after changes in dashboard/
 python3 e2e/test_browser.py     # widget and dashboard in a real browser
 ```
 
@@ -193,4 +201,4 @@ Guides: [API](docs/api.md) · [Architecture](docs/architecture.md) · [Contribut
 
 ## License
 
-[MIT](LICENSE) © Karthik Rajesh Shet and contributors. Icons by [Lucide](https://lucide.dev) (ISC).
+[MIT](LICENSE) © Karthik Rajesh Shet and contributors. Icons by [Lucide](https://lucide.dev) (ISC). Fonts: Anek and Gabarito (OFL).

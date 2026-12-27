@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.1.0 — 2026-12-27
+
+### New
+- The dashboard is rebuilt with React and `lucide-react`. It opens with the questions that need your answer, asks the bot for you, previews the widget while you style it, and works as well on a phone as on a computer
+- The chat widget has a cleaner look, a start screen with suggested questions, "Try again" after a lost connection, and uses your website's own font
+- New demo shop
+
+### Changed
+- The default widget color is `#007a99`. Set `data-color` to keep the old `#4f46e5`
+- `demo-dark.html` is gone: the demo follows the device's light or dark setting
+- Only pages that match well are listed as sources
+
+### Security
+- A link with a very long or malformed label could skip the check for approved addresses
+- HTML left over after removing nested tags is now removed too
+- `npm run setup` no longer prints the dashboard token
+- Settings are read by name, so secrets never travel with values that get logged
+
+### Fixed
+- iPhones zoomed in when tapping the chat input, and the keyboard could cover it
+- The chat jumped to the end while a visitor was reading further up
+
 ## 2.0.0 — 2026-12-27
 
 ### Upgrading from 1.0
