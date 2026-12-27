@@ -140,3 +140,15 @@ test('an answer cut off by a leaving visitor is not cached or recorded', async (
   const full = await chat({ message: 'What does the Pro plan cost?' });
   assert.match(full.reply, /priority support\.$/);
 });
+
+test('lists only the pages that match as well as the best one', async () => {
+  const config = testConfig();
+  const hits = [
+    { id: 'a', title: 'Shipping', source: 'a.md', text: 'The Pro plan costs $29.', score: 4 },
+    { id: 'b', title: 'Delivery', source: 'b.md', text: 'x', score: 3 },
+    { id: 'c', title: 'About us', source: 'c.md', text: 'x', score: 1 },
+  ];
+  const { chat } = setup({ config, getRetriever: () => ({ search: async () => hits }) });
+  const r = await chat({ message: 'What does the Pro plan cost?' });
+  assert.deepEqual(r.sources.map((s) => s.title), ['Shipping', 'Delivery']);
+});

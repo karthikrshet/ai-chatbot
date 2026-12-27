@@ -17,6 +17,14 @@ updates:
         patterns: ['vite', '@vitejs/*']
       react:
         patterns: ['react', 'react-dom', 'lucide-react']
+  - package-ecosystem: npm
+    directory: /dashboard
+    schedule:
+      interval: monthly
+    # One pull request. Run `npm run build:dashboard` on it before merging.
+    groups:
+      dashboard:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:

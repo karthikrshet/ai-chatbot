@@ -18,9 +18,12 @@ function refusalText(config) {
   return `I can only help with questions about ${config.bot.siteName}. What would you like to know?`;
 }
 
+/** Pages to show below an answer: only those that match about as well as the best one. */
 function sourcesOf(contexts) {
   const unique = new Map();
+  const best = Math.max(...contexts.map((c) => c.score ?? 0));
   for (const c of contexts) {
+    if ((c.score ?? 0) < best * 0.6) continue;
     const key = c.url || c.source;
     if (!unique.has(key)) unique.set(key, { title: c.title, heading: c.heading || null, url: c.url || null });
   }
@@ -134,13 +137,14 @@ function createChatService({ id = 'default', config, provider, getRetriever, sto
 
   /**
    * @param {{message: string, history?: Array}} input
-   * @param {{onToken?: (t:string)=>void, signal?: AbortSignal, requestId?: string, conversation?: string, page?: string}} opts
+   * @param {{onToken?: (t:string)=>void, signal?: AbortSignal, requestId?: string, conversation?: string, page?: string, record?: boolean}} opts
    */
-  async function chat(input, { onToken, signal, requestId, conversation, page } = {}) {
+  async function chat(input, { onToken, signal, requestId, conversation, page, record: keep = true } = {}) {
     const started = Date.now();
     const messageId = crypto.randomUUID();
     const question = sanitizeInput(input?.message, { maxChars: sec.maxMessageChars });
     const record = (result) => {
+      if (!keep) return;
       try {
         store?.recordMessage({
           id: messageId,

@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 /**
  * Drop-in React component that loads the AI Chatbot widget.
  *
- *   <AIChatbot server="https://chat.example.com" title="Help" color="#4f46e5" />
+ *   <AIChatbot server="https://chat.example.com" title="Help" color="#007a99" />
  *
  * The widget renders in its own Shadow DOM, so it never clashes with your
  * app's CSS. Use `useAIChatbot()` to open it or ask a question from anywhere.

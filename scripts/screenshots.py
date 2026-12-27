@@ -106,9 +106,9 @@ def screenshots(browser):
     ctx.close()
 
     # Dark theme
-    ctx = browser.new_context(viewport={"width": W, "height": H}, device_scale_factor=2)
+    ctx = browser.new_context(viewport={"width": W, "height": H}, device_scale_factor=2, color_scheme="dark")
     page = ctx.new_page()
-    page.goto(URL + "/demo-dark.html")
+    page.goto(URL + "/")
     page.wait_for_timeout(500)
     open_widget(page)
     ask(page, "How do I brew pour over?")
@@ -133,19 +133,21 @@ def sign_in(page):
     page.goto(URL + "/admin/")
     page.get_by_label("Admin token").fill(TOKEN)
     page.get_by_role("button", name="Sign in").click()
-    page.get_by_role("heading", name="Overview").wait_for()
-    page.wait_for_timeout(300)
+    page.get_by_role("heading", name="need your answer").wait_for()
+    page.wait_for_timeout(500)
 
 
 def dashboard_screenshots(browser):
     ctx = browser.new_context(viewport={"width": W, "height": 960}, device_scale_factor=2)
     page = ctx.new_page()
     sign_in(page)
-    page.screenshot(path=str(SHOTS / "08-dashboard.png"))
-    page.get_by_role("navigation").get_by_role("button", name="Unanswered").click()
-    page.locator(".item").first.get_by_role("button", name="Answer", exact=True).click()
-    page.locator(".item").first.get_by_label("Answer", exact=True).fill("Yes, gift wrapping costs $4 per order.")
+    page.screenshot(path=str(SHOTS / "08-dashboard.png"), full_page=True)
+    page.locator(".qa").first.get_by_role("button", name="Write answer").click()
+    page.locator(".qa").first.get_by_label("Your answer").fill("Yes, gift wrapping costs $4 per order.")
     page.screenshot(path=str(SHOTS / "09-answer-questions.png"))
+    page.goto(URL + "/admin/#/setup")
+    page.wait_for_timeout(1800)
+    page.screenshot(path=str(SHOTS / "11-setup.png"))
     ctx.close()
 
     # Contact form
@@ -214,17 +216,16 @@ def video(browser):
     # The owner's side, in the same recording.
     page.evaluate("t => sessionStorage.setItem('chatbot-admin', t)", TOKEN)
     page.goto(URL + "/admin/")
-    page.get_by_role("heading", name="Overview").wait_for()
-    cap("6 · You see how the bot is doing")
-    page.wait_for_timeout(3000)
-    page.get_by_role("navigation").get_by_role("button", name="Unanswered").click()
-    cap("7 · Answer an open question once")
-    item = page.locator(".item").first
-    item.get_by_role("button", name="Answer", exact=True).click()
-    item.get_by_label("Answer", exact=True).press_sequentially("Yes, gift wrapping costs $4 per order.", delay=35)
+    page.get_by_role("heading", name="need your answer").wait_for()
+    cap("6 · Your dashboard shows what is missing")
+    page.wait_for_timeout(2600)
+    cap("7 · Answer the question once")
+    item = page.locator(".qa").first
+    item.get_by_role("button", name="Write answer").click()
+    item.get_by_label("Your answer").press_sequentially("Yes, gift wrapping costs $4 per order.", delay=35)
     page.wait_for_timeout(500)
     item.get_by_role("button", name="Save answer").click()
-    page.wait_for_timeout(1400)
+    page.wait_for_timeout(1500)
 
     page.goto(URL + "/")
     page.wait_for_timeout(500)

@@ -24,6 +24,8 @@ python3 e2e/test_browser.py     # if you touched the widget or dashboard
 - Every security-relevant change needs a test (see `test/injection.test.js`, `test/service.test.js`).
 - The widget (`public/widget.js`) must stay dependency-free and must
   **never** use `innerHTML`. A test enforces this.
+- The dashboard lives in `dashboard/`. For live changes run the server with an `ADMIN_TOKEN`, then `npm install && npm run dev`
+  there. Run `npm run build:dashboard` and commit `public/admin/` with your change.
 - New widget texts need a translation in every language. A test checks this too.
 - Add attack examples to `evals/attacks.json`. Leave `attacks-heldout.json` alone: it shows how
   the detector does on attacks it has not seen.

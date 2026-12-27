@@ -20,7 +20,10 @@ let failed = 0;
 function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, e.name);
-    if (e.isDirectory()) walk(full);
+    if (e.isDirectory()) {
+      // Built from dashboard/, which its own build checks.
+      if (full !== path.join(ROOT, 'public', 'admin')) walk(full);
+    }
     else if (e.name.endsWith('.js')) check(full);
   }
 }

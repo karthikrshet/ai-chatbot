@@ -62,6 +62,7 @@ function createAdminRoutes({ bots, config, store, auth, budget, provider }) {
       semanticSearch: req.bot.knowledge.retriever.semantic,
       budget: { used: budget.used, limit: budget.limit },
       contact: config.handoff.enabled,
+      waiting: store.unanswered(req.bot.id, days(req)).length,
       stats: store.stats(req.bot.id, days(req)),
     });
   });
@@ -139,6 +140,14 @@ function createAdminRoutes({ bots, config, store, auth, budget, provider }) {
   admin.get('/search', async (req, res) => {
     const { topK, minScore } = req.bot.config.content;
     res.json({ results: await req.bot.knowledge.retriever.search(String(req.query.q || '').slice(0, 500), { topK, minScore }) });
+  });
+
+  // The bot's real answer, without adding to the statistics.
+  admin.post('/try', async (req, res) => {
+    const { topK, minScore } = req.bot.config.content;
+    const { reply, answered, blocked } = await req.bot.chat({ message: req.body?.message }, { record: false, requestId: req.id });
+    const passages = blocked ? [] : await req.bot.knowledge.retriever.search(req.body.message, { topK, minScore });
+    res.json({ reply, answered, blocked, passages });
   });
 
   admin.post('/reload', async (req, res) => res.json({ status: 'reloaded', ...(await req.bot.reload()) }));

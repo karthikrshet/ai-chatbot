@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const express = require('express');
@@ -74,13 +75,20 @@ async function createApp(options = {}) {
     res.json({ status: 'ok', provider: provider.name, chunks: bots.get(DEFAULT_BOT).knowledge.index.size });
   });
 
+  // Kept in memory: this is the busiest address, loaded on every page view.
+  const widget = fs.readFileSync(path.join(PUBLIC_DIR, 'widget.js'));
   app.get('/widget.js', (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=300');
-    res.sendFile(path.join(PUBLIC_DIR, 'widget.js'));
+    res.type('text/javascript').send(widget);
   });
 
   const auth = createAdminAuth(config.security.adminToken);
   if (config.security.adminToken) {
+    // The Setup page shows the real widget in a frame: allow that one page.
+    app.get('/admin/preview.html', (req, res, next) => {
+      res.setHeader('Content-Security-Policy', res.getHeader('Content-Security-Policy').replace("frame-ancestors 'none'", "frame-ancestors 'self'"));
+      next();
+    });
     app.use('/admin', express.static(path.join(PUBLIC_DIR, 'admin'), { maxAge: 0 }));
     app.get('/metrics', auth, (req, res) => res.type('text/plain').send(metrics.render({ budget, bots })));
   } else {

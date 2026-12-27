@@ -39,7 +39,7 @@ src/
   handoff/             contact requests and webhook
   crawler/             crawler, robots.txt, private network guard
 public/widget.js       the chat widget, no dependencies
-public/admin/          the dashboard, no build step
+dashboard/             the dashboard (React, lucide-react), built into public/admin/
 evals/                 questions and attacks for `npm run eval`
 e2e/                   browser test
 ```

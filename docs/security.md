@@ -91,7 +91,7 @@ the reply is replaced by a refusal **before the visitor sees it**.
 - The dashboard can only change pages it created itself, never your own files.
 - Message text is stored only with `ANALYTICS=full`, with emails, phone and card numbers masked. This works by pattern: names and postal addresses are not recognised.
 - Contact requests are stored as written, because you need the email address to reply.
-- Everything is deleted after `RETENTION_DAYS`, and one visitor's data can be erased from the conversation page.
+- Everything is deleted after `RETENTION_DAYS`, and one visitor's data can be erased from the Chats page.
 - Anyone who can read `data/chatbot.db` can read all of it. Keep backups safe.
 
 ## 11. Cost limits

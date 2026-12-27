@@ -46,3 +46,30 @@ test('collectAllowedUrls normalizes trailing slashes and punctuation', () => {
   assert.ok(set.has('https://a.example'));
   assert.ok(set.has('https://b.example/x'));
 });
+
+test('removing markup never leaves new markup behind', () => {
+  assert.equal(sanitizeOutput('<<b>script>alert(1)<<b>/script>'), 'alert(1)');
+  assert.ok(!/<\w/.test(sanitizeOutput('<[im](javascript:x)g src=x onerror=alert(1)>hello')));
+});
+
+test('unusual link spellings cannot smuggle an address through', () => {
+  const evil = 'https://evil.example/login';
+  for (const text of [
+    `[${'a'.repeat(300)}](${evil})`,
+    `![a![b](x)](${evil})`,
+    `[](${evil})`,
+    `[ok]( ${evil} )`,
+    `[ok](${evil} "title")`,
+    `[ok](${evil.toUpperCase()})`,
+    `[${evil}](${evil})`,
+    `[ok](//evil.example/login)`,
+    evil.toUpperCase(),
+  ]) {
+    assert.ok(!/evil\.example/i.test(sanitizeOutput(text, { contexts })), text);
+  }
+});
+
+test('approved links with brackets in the address stay intact', () => {
+  const url = 'https://acme.example/wiki/Bike_(sport)';
+  assert.equal(sanitizeOutput(`See [bikes](${url}).`, { contexts: [{ url, text: '' }] }), `See [bikes](${url}).`);
+});

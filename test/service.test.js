@@ -72,8 +72,7 @@ test('blocks a reply that echoes the system rules', async () => {
 test('strips phishing links a compromised model might add', async () => {
   const s = service(scripted('Get a refund at [our portal](https://evil.example/login) or https://acme.example/billing'));
   const r = await s.chat({ message: 'how do refunds work' });
-  assert.ok(!r.reply.includes('evil.example'));
-  assert.ok(r.reply.includes('https://acme.example/billing'));
+  assert.equal(r.reply, 'Get a refund at our portal or https://acme.example/billing');
 });
 
 test('returns fallback when nothing relevant is found', async () => {

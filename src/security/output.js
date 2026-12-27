@@ -47,22 +47,33 @@ function isAllowed(url, allowed) {
   return allowed.has(n);
 }
 
+/**
+ * Remove markdown images and HTML tags until none are left. One pass is not
+ * enough: removing <b> from "<<b>script>" leaves a new tag behind.
+ */
+function stripMarkup(text) {
+  let out = text;
+  let previous;
+  do {
+    previous = out;
+    out = out.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/<\/?[a-z][^>]*>/gi, '');
+  } while (out !== previous);
+  return out;
+}
+
 function sanitizeOutput(text, { contexts = [], allowedUrls } = {}) {
   const allowed = allowedUrls || collectAllowedUrls(contexts);
-  let out = String(text);
+  let out = stripMarkup(String(text));
 
-  // Markdown images -> removed entirely.
-  out = out.replace(/!\[[^\]]*\]\([^)]*\)/g, '');
-  // Raw HTML tags -> removed.
-  out = out.replace(/<\/?[a-z][^>]*>/gi, '');
-  // Markdown links -> keep only if the URL is allowed.
-  out = out.replace(/\[([^\]]{1,200})\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)/g, (m, label, url) =>
-    isAllowed(url, allowed) ? `[${label}](${url})` : label
-  );
-  // Bare URLs not from sources -> removed.
-  out = out.replace(/(?<!\]\()https?:\/\/[^\s)<>"'\]]+/g, (url) => (isAllowed(url, allowed) ? url : '[link removed]'));
-
-  return out.trim();
+  // Every address, in a markdown link or on its own, must come from the
+  // sources. One combined pass, so nothing can fall between two rules.
+  const LINK = /\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)|https?:\/\/[^\s)<>"'\]]+/gi;
+  out = out.replace(LINK, (match, label, url) => {
+    if (isAllowed(url || match, allowed)) return url ? `[${label}](${url})` : match;
+    return url ? label.replace(/https?:\/\/\S+/gi, '[link removed]') : '[link removed]';
+  });
+  // Dropping a link target can join the text around it into a new tag.
+  return stripMarkup(out).trim();
 }
 
 /**

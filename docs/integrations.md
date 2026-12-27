@@ -10,7 +10,7 @@ and add your site's address to `ALLOWED_ORIGINS` on the server.
 <script
   src="https://chat.your-domain.com/widget.js"
   data-title="Ask us anything"
-  data-color="#4f46e5"
+  data-color="#007a99"
   defer
 ></script>
 ```
@@ -23,9 +23,9 @@ and add your site's address to `ALLOWED_ORIGINS` on the server.
 | `data-lang` | page language | `en`, `hi`, `es`, `fr`, `de`, `pt` or `ar`. Texts you set yourself are not translated |
 | `data-title` | `Ask us anything` | Header title |
 | `data-subtitle` | `Answers from our website` | Header subtitle |
-| `data-greeting` | `Hi! 👋 How can I help you today?` | First message |
+| `data-greeting` | `Hi! How can I help you today?` | First message |
 | `data-placeholder` | `Type your question…` | Input placeholder |
-| `data-color` | `#4f46e5` | Brand color (hex) |
+| `data-color` | `#007a99` | Brand color (hex) |
 | `data-theme` | `light` | `light`, `dark` or `auto` (follows the visitor's device) |
 | `data-position` | `right` | `right` or `left` |
 | `data-suggestions` | – | Quick questions, separated by `\|` (max 4) |
@@ -35,6 +35,8 @@ and add your site's address to `ALLOWED_ORIGINS` on the server.
 
 The same options can be set on the server under `widget` in `BOTS_FILE`. Options on
 the script tag win.
+
+The chat uses your website's font.
 
 ### JavaScript API
 
@@ -77,7 +79,7 @@ Use the ready-made component in [`examples/react`](../examples/react):
 ```jsx
 import AIChatbot from './AIChatbot';
 
-<AIChatbot server="https://chat.your-domain.com" title="Help" color="#4f46e5" />
+<AIChatbot server="https://chat.your-domain.com" title="Help" color="#007a99" />
 ```
 
 ### Next.js (App Router)
@@ -94,7 +96,7 @@ export default function RootLayout({ children }) {
         <Script
           src="https://chat.your-domain.com/widget.js"
           data-title="Ask us anything"
-          data-color="#4f46e5"
+          data-color="#007a99"
           strategy="afterInteractive"
         />
       </body>
