@@ -31,5 +31,20 @@ test('widget does not send cookies to the chat server', () => {
 });
 
 test('widget color option is validated', () => {
-  assert.match(code, /\^#\[0-9a-f\]\{3,8\}\$/);
+  assert.ok(code.includes('/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)'));
+});
+
+test('every language has every text', () => {
+  const start = src.indexOf('var TEXT = {') + 'var TEXT = '.length;
+  const TEXT = require('node:vm').runInNewContext(`(${src.slice(start, src.indexOf('\n  };', start) + 4)})`);
+  const keys = Object.keys(TEXT.en).sort();
+  for (const [lang, texts] of Object.entries(TEXT)) {
+    assert.deepEqual(Object.keys(texts).sort(), keys, lang);
+    for (const key of keys) assert.ok(texts[key].trim(), `${lang}.${key}`);
+  }
+});
+
+test('widget stays small', () => {
+  const size = require('node:zlib').gzipSync(src).length;
+  assert.ok(size < 20_000, `gzipped size is ${size} bytes`);
 });
