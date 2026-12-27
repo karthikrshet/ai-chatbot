@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { crawlSite, extractLinks, normalize, mainContent } = require('../src/crawler/crawl');
 const { parseRobots } = require('../src/crawler/robots');
-const { assertPublicUrl, isPrivateIP } = require('../src/crawler/ssrf');
+const { assertPublicUrl, guardedLookup, isPrivateIP } = require('../src/crawler/ssrf');
 const { buildKnowledgeBase } = require('../src/knowledge/loader');
 
 const PAGES = {
@@ -73,8 +73,38 @@ test('refuses private addresses unless allowed (SSRF)', async () => {
   await assert.doesNotReject(() => assertPublicUrl('http://127.0.0.1/', { allowPrivate: true }));
 });
 
+test('refuses IPv4-mapped IPv6 loopback in URLs', async () => {
+  await assert.rejects(() => assertPublicUrl('http://[::ffff:127.0.0.1]/'), /private/);
+});
+
+test('the socket lookup itself refuses private addresses (DNS rebinding)', async () => {
+  await assert.rejects(
+    new Promise((resolve, reject) => guardedLookup('localhost', {}, (err, a) => (err ? reject(err) : resolve(a)))),
+    /private/
+  );
+});
+
+test('follows sitemap indexes to nested sitemaps', async () => {
+  const text = '<main><p>Orphan page that is only listed in a nested sitemap, never linked from another page.</p></main>';
+  const site = http.createServer((req, res) => {
+    const base = `http://127.0.0.1:${site.address().port}`;
+    if (req.url === '/sitemap.xml') return res.end(`<sitemapindex><sitemap><loc>${base}/pages.xml</loc></sitemap></sitemapindex>`);
+    if (req.url === '/pages.xml') return res.end(`<urlset><url><loc>${base}/orphan</loc></url></urlset>`);
+    if (req.url === '/orphan') return res.writeHead(200, { 'content-type': 'text/html' }).end(text);
+    return res.writeHead(404).end();
+  });
+  await new Promise((r) => site.listen(0, '127.0.0.1', r));
+  const outDir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'crawl-')), '_crawled');
+  try {
+    const { pages } = await crawlSite(`http://127.0.0.1:${site.address().port}`, { outDir, delayMs: 0, allowPrivate: true });
+    assert.deepEqual(pages.map((p) => new URL(p.url).pathname), ['/orphan']);
+  } finally {
+    site.close();
+  }
+});
+
 test('isPrivateIP covers common ranges', () => {
-  for (const ip of ['10.1.2.3', '172.20.0.1', '192.168.1.1', '127.0.0.1', '0.0.0.0', '::ffff:10.0.0.1', 'fd00::1', 'fe80::1']) {
+  for (const ip of ['10.1.2.3', '172.20.0.1', '192.168.1.1', '127.0.0.1', '0.0.0.0', '::ffff:10.0.0.1', '::ffff:7f00:1', '0:0:0:0:0:ffff:a9fe:a9fe', '64:ff9b::7f00:1', '2002:7f00:1::', 'fd00::1', 'fe80::1']) {
     assert.equal(isPrivateIP(ip), true, ip);
   }
   for (const ip of ['8.8.8.8', '1.1.1.1', '2606:4700::1111']) assert.equal(isPrivateIP(ip), false, ip);
