@@ -57,7 +57,7 @@ export default function Messages({ reload }) {
                       {l.page && <>Sent from <PageLink url={l.page} /></>}
                     </p>
                     <div className="actions">
-                      <a className="button primary" href={`mailto:${encodeURIComponent(l.email).replace('%40', '@')}`}><Reply size={17} />Reply</a>
+                      <a className="button primary" href={`mailto:${encodeURIComponent(l.email).replace(/%40/g, '@')}`}><Reply size={17} />Reply</a>
                       <Button
                         icon={l.status === 'new' ? Check : RotateCcw}
                         onClick={async () => {
