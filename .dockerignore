@@ -1,9 +1,14 @@
 node_modules
 .git
 .github
-.env
+.env*
+data
+bots
+bots.json
 docs
 test
+e2e
+evals
 examples
 *.md
 !content/**/*.md

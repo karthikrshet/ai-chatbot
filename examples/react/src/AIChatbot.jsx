@@ -10,6 +10,9 @@ import { useEffect } from 'react';
  */
 export default function AIChatbot({
   server,
+  bot,
+  lang,
+  nudge,
   title,
   subtitle,
   greeting,
@@ -25,12 +28,12 @@ export default function AIChatbot({
     script.defer = true;
     script.dataset.aiChatbot = 'true';
     script.dataset.server = server;
-    const data = { title, subtitle, greeting, color, theme, position };
+    const data = { bot, lang, nudge, title, subtitle, greeting, color, theme, position };
     Object.entries(data).forEach(([k, v]) => v && (script.dataset[k] = v));
     if (suggestions.length) script.dataset.suggestions = suggestions.join('|');
     document.body.appendChild(script);
     return undefined; // the widget lives for the whole page session
-  }, [server, title, subtitle, greeting, color, theme, position, suggestions]);
+  }, [server, bot, lang, nudge, title, subtitle, greeting, color, theme, position, suggestions]);
 
   return null;
 }

@@ -33,3 +33,22 @@ test('stopword-only queries return nothing', () => {
 test('size reports number of chunks', () => {
   assert.equal(index().size, 3);
 });
+
+test('tolerates a one-letter typo', () => {
+  assert.equal(index().search('shiping')[0].id, 'a');
+  assert.equal(index().search('refnud')[0].id, 'b');
+});
+
+test('finds Hindi content', () => {
+  const idx = new BM25Index();
+  idx.add({ id: 'ship', title: 'शिपिंग', text: 'शिपिंग में 3 से 5 दिन लगते हैं।' });
+  idx.add({ id: 'ret', title: 'वापसी', text: 'आप 30 दिनों में सामान वापस कर सकते हैं।' });
+  assert.equal(idx.search('शिपिंग कब तक?')[0].id, 'ship');
+});
+
+test('indexing stays fast for large sites', () => {
+  const idx = new BM25Index();
+  const started = performance.now();
+  for (let i = 0; i < 20000; i++) idx.add({ id: String(i), text: `page ${i} about coffee` });
+  assert.ok(performance.now() - started < 3000);
+});

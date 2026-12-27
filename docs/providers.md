@@ -1,51 +1,71 @@
-# LLM providers
+# AI models
 
-| Provider | `LLM_PROVIDER` | Needs key | Notes |
+| Provider | `LLM_PROVIDER` | Needs a key | Default model |
 |---|---|---|---|
-| Offline mock | `mock` | No | Extractive answers from your content. Free, private, instant. Great for testing and CI. |
-| OpenAI | `openai` | Yes | Default model `gpt-4o-mini`. |
-| Anthropic Claude | `anthropic` | Yes | Default model `claude-haiku-4-5`. |
-| Ollama (local) | `ollama` | No | Default `llama3.2` at `http://localhost:11434/v1`. 100% on your own server. |
-| Any OpenAI-compatible API | `openai` + `LLM_BASE_URL` | Usually | Groq, OpenRouter, Together, Azure OpenAI, LM Studio, vLLM… |
+| Offline mode | `mock` | No | Quotes sentences from your content |
+| OpenAI | `openai` | Yes | `gpt-6-luna` |
+| Anthropic Claude | `anthropic` | Yes | `claude-haiku-5-5` |
+| Ollama (your own machine) | `ollama` | No | `llama3.2` |
+| Any OpenAI-compatible API | `openai` + `LLM_BASE_URL` | Usually | – |
 
-## Examples
+> **Using `gpt-4o-mini`?** OpenAI [shuts it down on 14 January 2027](https://developers.openai.com/api/docs/deprecations).
+> It was the default in version 1. Remove `LLM_MODEL` or set it to `gpt-6-luna`.
 
 ```env
 # OpenAI
 LLM_PROVIDER=openai
 LLM_API_KEY=sk-...
-LLM_MODEL=gpt-4o-mini
 
 # Anthropic
 LLM_PROVIDER=anthropic
 LLM_API_KEY=sk-ant-...
-LLM_MODEL=claude-haiku-4-5
 
 # Ollama (run `ollama pull llama3.2` first)
 LLM_PROVIDER=ollama
 
-# Groq (OpenAI-compatible)
+# Groq, OpenRouter, LM Studio, vLLM...
 LLM_PROVIDER=openai
 LLM_BASE_URL=https://api.groq.com/openai/v1
 LLM_API_KEY=gsk_...
-LLM_MODEL=llama-3.1-8b-instant
-
-# OpenRouter
-LLM_PROVIDER=openai
-LLM_BASE_URL=https://openrouter.ai/api/v1
-LLM_API_KEY=sk-or-...
-LLM_MODEL=meta-llama/llama-3.1-8b-instruct
+LLM_MODEL=<a model from the provider's list>
 ```
 
-Model names change often — check your provider's model list.
+The server sends each OpenAI model only the settings it accepts. If a model still
+rejects one, the request is repeated without the optional settings.
 
-## Tips for fast, good answers
-- Small, fast models are ideal: answers are grounded in your content, so you don't need a huge model.
-- Keep `LLM_TEMPERATURE` low (0–0.3) for factual answers.
-- Responses are streamed token by token, so the first words appear almost instantly.
-- Set a monthly spending limit with your provider.
+## Backup provider
 
-## Adding a provider
-Create `src/llm/<name>.js` exporting an object with `name` and an async generator
-`stream({ system, messages, signal })` that yields text chunks, then register it in
+```env
+LLM_FALLBACK_PROVIDER=anthropic
+LLM_FALLBACK_API_KEY=sk-ant-...
+```
+
+Temporary errors are retried (`LLM_RETRIES`, default 1), then the backup takes
+over. `LLM_FALLBACK_PROVIDER=mock` keeps the bot answering for free. An answer
+that already started is never restarted.
+
+## Search by meaning
+
+Keyword search handles plurals, one-letter typos and a few common synonyms.
+To find "is my car checked" in a page about "vehicle inspection", turn on
+embeddings:
+
+```env
+EMBEDDINGS_PROVIDER=openai       # or ollama, with `ollama pull nomic-embed-text`
+```
+
+Both searches then run and their results are combined. Vectors are stored in the
+database, so only changed text is sent again. If the embedding service is down,
+keyword search keeps working. Irrelevant pages showing up? Raise `MIN_SIMILARITY`.
+
+It also helps when visitors write in another language than your content.
+
+## Tips
+- Small, fast models are enough, because answers come from your content.
+- Set a spending limit at your provider, and `DAILY_LLM_LIMIT` here.
+- Compare models on your own questions: `npm run eval -- --live --questions my-questions.json`
+
+## Add a provider
+Create `src/llm/<name>.js` that exports an object with `name` and an async generator
+`stream({ system, messages, signal })` yielding text, then register it in
 `src/llm/index.js` and `validateConfig()`.

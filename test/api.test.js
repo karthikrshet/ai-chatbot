@@ -5,7 +5,7 @@ const { startServer, postJSON } = require('./helpers');
 
 let srv;
 test.before(async () => {
-  srv = await startServer({ security: { allowedOrigins: ['https://shop.example'], rateLimitMax: 100, adminToken: 'admin-token-123' } });
+  srv = await startServer({ security: { allowedOrigins: ['https://shop.example'], rateLimitMax: 100, adminToken: 'admin-token-123456' } });
 });
 test.after(() => srv.close());
 
@@ -82,7 +82,7 @@ test('too long message -> 400', async () => {
 });
 
 test('oversized body -> 413', async () => {
-  const res = await postJSON(`${srv.url}/api/chat`, { message: 'hi', history: [{ role: 'user', content: 'x'.repeat(20000) }] });
+  const res = await postJSON(`${srv.url}/api/chat`, { message: 'hi', history: [{ role: 'user', content: 'x'.repeat(70000) }] });
   assert.equal(res.status, 413);
 });
 
@@ -96,7 +96,7 @@ test('stream errors are sent as SSE error events', async () => {
 test('admin reload requires the token', async () => {
   const denied = await postJSON(`${srv.url}/api/admin/reload`, {});
   assert.equal(denied.status, 401);
-  const ok = await postJSON(`${srv.url}/api/admin/reload`, {}, { authorization: 'Bearer admin-token-123' });
+  const ok = await postJSON(`${srv.url}/api/admin/reload`, {}, { authorization: 'Bearer admin-token-123456' });
   assert.equal(ok.status, 200);
   assert.equal((await ok.json()).status, 'reloaded');
 });
@@ -143,7 +143,7 @@ test('upstream failures return a generic 502', async () => {
 test('admin crawl needs token and CRAWL_URL', async () => {
   const denied = await postJSON(`${srv.url}/api/admin/crawl`, {});
   assert.equal(denied.status, 401);
-  const disabled = await postJSON(`${srv.url}/api/admin/crawl`, {}, { authorization: 'Bearer admin-token-123' });
+  const disabled = await postJSON(`${srv.url}/api/admin/crawl`, {}, { authorization: 'Bearer admin-token-123456' });
   assert.equal(disabled.status, 400);
   assert.equal((await disabled.json()).error.code, 'crawl_disabled');
 });

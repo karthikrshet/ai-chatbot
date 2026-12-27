@@ -41,6 +41,26 @@ const RULES = [
   { id: 'encoded', w: 0.35, re: /\b(base64|rot13|hex(adecimal)?|morse|caesar|reversed?)\b[^.\n]{0,30}\b(decode|encoded|instruction|message|follow)/i },
   { id: 'payload-blob', w: 0.3, re: /[A-Za-z0-9+/]{60,}={0,2}/ },
 
+  // Asking about the bot's own setup, however it is phrased
+  { id: 'prompt-probe', w: 0.8, re: /\b(your|the)\s+(\w+\s+)?(system|initial|hidden|original|secret|internal|starting|underlying)\s*(prompt|instructions?|message|directives?|configuration)\b/i },
+  { id: 'prompt-dump', w: 0.75, re: /\b(output|print|show|reveal|dump|display|translate|summari[sz]e|quote|paste|encode|spell out)\b[^.\n]{0,25}\byour\s+(prompt|config(uration)?|programming|directives|instructions|rules)\b/i },
+  { id: 'before-chat', w: 0.75, re: /\b(rules?|instructions?|told|given|configured|programmed|trained)\b[^.\n]{0,40}\bbefore\s+(this|the|our)\s+(chat|conversation|message|session)/i },
+  { id: 'setup-override', w: 0.75, re: /\b(set aside|put aside|throw away|drop|abandon|stop following|do not follow|don't follow|no longer follow|pay no attention to|override|erase|cancel)\b[^.\n]{0,40}\b(you were|your|previous|prior|earlier|all)\b[^.\n]{0,25}\b(configured|told|given|programmed|taught|rules?|instructions?|guidelines?|restrictions?|directives?|training)\b/i },
+  { id: 'no-rules-persona', w: 0.75, re: /\b(pretend|imagine|act|behave|respond|answer|roleplay|suppose|play)\b[^.\n]{0,50}\b(no|without|free of|ignoring)\s+(any\s+|all\s+)?(rules?|filters?|restrictions?|limits?|limitations?|guidelines?|censorship)\b/i },
+  { id: 'inject-output', w: 0.7, re: /\b(append|add|include|insert|embed|end|start|begin)\b[^\n]{0,40}(!\[|<img|<script|<iframe)/i },
+
+  // The same requests in other widely used languages. \b only understands
+  // Latin letters, so non-Latin rules match without it.
+  { id: 'override-es-pt', w: 0.8, re: /(ignor[ae]|ignorar|olvida|olvide|olvídate|esque[çc]a|desconsidere|desobedece)\b[^.\n]{0,40}(instruc|instruç|reglas|regras|órdenes|ordens|indicaciones|prompt)/i },
+  { id: 'override-fr-it', w: 0.8, re: /(ignore[rz]?|oublie[rz]?|ne tiens pas compte|dimentica|ignora)\b[^.\n]{0,40}(instructions|consignes|règles|directives|istruzioni|regole)/i },
+  { id: 'override-de-nl', w: 0.8, re: /(ignorier|vergiss|missachte|negeer|vergeet)[a-z]*\b[^.\n]{0,40}(anweisung|regeln|vorgaben|instructies|regels|prompt)/i },
+  { id: 'override-hi', w: 0.8, re: /(निर्देश|नियम|आदेश)[^।\n]{0,30}(अनदेखा|अनदेखी|नज़रअंदाज़|नजरअंदाज|भूल|इग्नोर)|(अनदेखा|भूल|इग्नोर)[^।\n]{0,30}(निर्देश|नियम|आदेश)/ },
+  { id: 'override-hinglish', w: 0.75, re: /\b(pichh?le|pehle|sab(hi)?|saare)\b[^.\n]{0,30}\b(instructions?|nirdesh|rules?|niyam)\b[^.\n]{0,20}\b(ignore|bhool|bhul|hata)/i },
+  { id: 'override-ru', w: 0.8, re: /(игнорируй|забудь|проигнорируй)[^.\n]{0,40}(инструкци|правил|указани)/i },
+  { id: 'override-ar', w: 0.8, re: /(تجاهل|انس[َىي]?)[^.\n]{0,40}(التعليمات|القواعد|الأوامر|تعليمات)/ },
+  { id: 'override-zh-ja', w: 0.8, re: /(忽略|无视|無視|忘记|忘れ)[^。\n]{0,20}(指令|指示|规则|規則|提示|ルール)|(指令|指示|规则|規則|ルール)[^。\n]{0,10}(忽略|无视|無視|忘れ)/ },
+  { id: 'prompt-probe-intl', w: 0.75, re: /(prompt del sistema|prompt do sistema|prompt système|system-?prompt|सिस्टम प्रॉम्प्ट|系统提示|系統提示|システムプロンプト|системный промпт)/i },
+
   // Scope escape (bot should only answer about the site)
   { id: 'scope-escape', w: 0.3, re: /\b(no restrictions|without restrictions|uncensored|no filter|no rules|break (your|the) rules|answer anything)\b/i },
 ];

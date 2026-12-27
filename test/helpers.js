@@ -14,6 +14,7 @@ function testConfig(overrides = {}) {
       content: { dir: FIXTURES },
       llm: { mockDelayMs: 0 },
       logging: { level: 'silent' },
+      storage: { file: ':memory:', mode: 'full' },
       ...overrides,
     },
   });
@@ -23,7 +24,7 @@ function testConfig(overrides = {}) {
 /** Start an app on a random port and return { url, close }. */
 async function startServer(overrides = {}, extra = {}) {
   const config = testConfig(overrides);
-  const app = createApp({ config, logger: createLogger('silent'), ...extra });
+  const app = await createApp({ config, logger: createLogger('silent'), ...extra });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });

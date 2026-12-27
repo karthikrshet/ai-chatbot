@@ -72,3 +72,20 @@ test('upstream errors become ProviderError without leaking body in message', asy
   );
   server.close();
 });
+
+test('openai provider retries without optional settings a model rejects', async () => {
+  const bodies = [];
+  const { server, url } = await fakeUpstream(async (req, res) => {
+    bodies.push(await readBody(req));
+    if (bodies.length === 1) return res.writeHead(400).end('{"error":{"message":"Unsupported parameter: temperature"}}');
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    return res.end('data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n');
+  });
+  const p = createOpenAIProvider({ baseUrl: url, model: 'm', maxTokens: 10, temperature: 0 });
+  let out = '';
+  for await (const t of p.stream({ system: '', messages: [] })) out += t;
+  server.close();
+  assert.equal(out, 'ok');
+  assert.equal('temperature' in bodies[0], true);
+  assert.equal('temperature' in bodies[1], false);
+});

@@ -1,55 +1,59 @@
 'use strict';
 
 const fs = require('node:fs');
+const http = require('node:http');
+const https = require('node:https');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { htmlToText } = require('../knowledge/html');
+const { htmlToText, decodeEntities } = require('../knowledge/html');
 const { parseRobots } = require('./robots');
-const { assertPublicUrl } = require('./ssrf');
+const { assertPublicUrl, guardedLookup } = require('./ssrf');
 
 const USER_AGENT = 'AIChatbot-Crawler/1.0 (+https://github.com/karthikrshet/ai-chatbot)';
 const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_SITEMAPS = 20;
 const SKIP_EXT = /\.(png|jpe?g|gif|webp|svg|ico|pdf|zip|gz|mp4|mp3|webm|woff2?|ttf|css|js|json|xml|rss|atom)$/i;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Fetch with timeout, size cap, SSRF check on every hop (manual redirects). */
-async function safeFetch(url, { allowPrivate, timeoutMs = 10_000, maxRedirects = 5, accept = 'text/html' } = {}) {
+/** One GET without redirects. The connection itself uses the SSRF-safe lookup. */
+function request(url, { allowPrivate, timeoutMs, accept }) {
+  return new Promise((resolve, reject) => {
+    const client = url.startsWith('https:') ? https : http;
+    const req = client.get(
+      url,
+      {
+        signal: AbortSignal.timeout(timeoutMs),
+        lookup: allowPrivate ? undefined : guardedLookup,
+        headers: { 'user-agent': USER_AGENT, accept, 'accept-encoding': 'identity' },
+      },
+      (res) => {
+        const chunks = [];
+        let size = 0;
+        res.on('data', (chunk) => {
+          size += chunk.length;
+          if (size > MAX_BYTES) return res.destroy(new Error(`Too large: ${url}`));
+          chunks.push(chunk);
+        });
+        res.on('error', reject);
+        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, text: Buffer.concat(chunks).toString('utf8') }));
+      }
+    );
+    req.on('error', reject);
+  });
+}
+
+/** Fetch with timeout, size cap and SSRF check on every hop (manual redirects). */
+async function safeFetch(url, { allowPrivate = false, timeoutMs = 10_000, maxRedirects = 5, accept = 'text/html' } = {}) {
   let current = url;
   for (let hop = 0; hop <= maxRedirects; hop++) {
     await assertPublicUrl(current, { allowPrivate });
-    const res = await fetch(current, {
-      redirect: 'manual',
-      signal: AbortSignal.timeout(timeoutMs),
-      headers: { 'user-agent': USER_AGENT, accept },
-    });
-    if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
-      current = new URL(res.headers.get('location'), current).href;
+    const res = await request(current, { allowPrivate, timeoutMs, accept });
+    if (res.status >= 300 && res.status < 400 && res.headers.location) {
+      current = new URL(res.headers.location, current).href;
       continue;
     }
-    const len = Number(res.headers.get('content-length') || 0);
-    if (len > MAX_BYTES) throw new Error(`Too large: ${current}`);
-    const reader = res.body?.getReader();
-    const chunks = [];
-    let size = 0;
-    if (reader) {
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        size += value.length;
-        if (size > MAX_BYTES) {
-          await reader.cancel();
-          throw new Error(`Too large: ${current}`);
-        }
-        chunks.push(value);
-      }
-    }
-    return {
-      url: current,
-      status: res.status,
-      contentType: res.headers.get('content-type') || '',
-      text: Buffer.concat(chunks).toString('utf8'),
-    };
+    return { url: current, status: res.status, contentType: res.headers['content-type'] || '', text: res.text };
   }
   throw new Error(`Too many redirects: ${url}`);
 }
@@ -82,7 +86,7 @@ function extractLinks(html, base) {
 }
 
 function extractSitemapUrls(xml) {
-  return [...String(xml).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1].trim());
+  return [...String(xml).matchAll(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\s\]]+)\s*(?:\]\]>)?\s*<\/loc>/gi)].map((m) => decodeEntities(m[1].trim()));
 }
 
 /** Prefer <main>/<article> content and drop nav/header/footer boilerplate. */
@@ -140,14 +144,21 @@ async function crawlSite(startUrl, opts = {}) {
 
   const queue = [start.href];
   const seen = new Set(queue);
-  const sitemapUrls = robots.sitemaps.length ? robots.sitemaps : [`${origin}/sitemap.xml`];
-  for (const sm of sitemapUrls.slice(0, 3)) {
+  // Sitemap indexes (the WordPress and Shopify default) point to more sitemaps.
+  const sitemaps = robots.sitemaps.length ? robots.sitemaps.slice(0, 5) : [`${origin}/sitemap.xml`];
+  const seenSitemaps = new Set(sitemaps);
+  for (let i = 0; i < sitemaps.length && i < MAX_SITEMAPS; i++) {
     try {
-      const r = await safeFetch(sm, { allowPrivate, accept: 'application/xml,text/xml' });
+      const r = await safeFetch(sitemaps[i], { allowPrivate, accept: 'application/xml,text/xml' });
       if (r.status !== 200) continue;
+      const isIndex = /<sitemapindex\b/i.test(r.text);
       for (const loc of extractSitemapUrls(r.text)) {
         const n = normalize(loc, origin);
-        if (n && !seen.has(n)) {
+        if (!n || new URL(n).origin !== origin) continue;
+        if (isIndex) {
+          if (!seenSitemaps.has(n)) sitemaps.push(n);
+          seenSitemaps.add(n);
+        } else if (!seen.has(n)) {
           seen.add(n);
           queue.push(n);
         }

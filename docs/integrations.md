@@ -19,16 +19,22 @@ and add your site's address to `ALLOWED_ORIGINS` on the server.
 
 | Attribute | Default | Description |
 |---|---|---|
+| `data-bot` | – | Which bot to use, if the server runs several |
+| `data-lang` | page language | `en`, `hi`, `es`, `fr`, `de`, `pt` or `ar`. Texts you set yourself are not translated |
 | `data-title` | `Ask us anything` | Header title |
 | `data-subtitle` | `Answers from our website` | Header subtitle |
 | `data-greeting` | `Hi! 👋 How can I help you today?` | First message |
 | `data-placeholder` | `Type your question…` | Input placeholder |
 | `data-color` | `#4f46e5` | Brand color (hex) |
-| `data-theme` | `light` | `light` or `dark` |
+| `data-theme` | `light` | `light`, `dark` or `auto` (follows the visitor's device) |
 | `data-position` | `right` | `right` or `left` |
 | `data-suggestions` | – | Quick questions, separated by `\|` (max 4) |
+| `data-nudge` | – | Short invitation shown next to the bubble after 4 seconds, once per visit |
 | `data-open` | `false` | Open automatically on page load |
 | `data-server` | script origin | API server, if different from where `widget.js` is hosted |
+
+The same options can be set on the server under `widget` in `BOTS_FILE`. Options on
+the script tag win.
 
 ### JavaScript API
 

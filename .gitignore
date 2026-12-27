@@ -16,3 +16,6 @@ content/_crawled/
 content/_crawled.tmp-*
 docs/demo/_raw/
 __pycache__/
+# Chat records and contact requests (personal data)
+data/
+bots.json

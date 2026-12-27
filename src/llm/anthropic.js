@@ -21,7 +21,8 @@ function createAnthropicProvider(llm) {
         body: JSON.stringify({
           model: llm.model,
           max_tokens: llm.maxTokens,
-          temperature: llm.temperature,
+          // Newer Claude models reject sampling settings, so only send one the owner chose.
+          ...(llm.temperature === undefined ? {} : { temperature: llm.temperature }),
           stream: true,
           system,
           messages,

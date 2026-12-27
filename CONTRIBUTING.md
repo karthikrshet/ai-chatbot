@@ -16,12 +16,17 @@ npm run dev          # http://localhost:8787 — uses the offline mock provider
 ```bash
 npm run lint
 npm test
+npm run eval                    # if you touched search, answers or the detector
+python3 e2e/test_browser.py     # if you touched the widget or dashboard
 ```
 
-- Keep runtime dependencies minimal (currently 3). Discuss new ones in an issue first.
+- Keep runtime dependencies minimal (3, plus an optional one for PDFs). Discuss new ones in an issue first.
 - Every security-relevant change needs a test (see `test/injection.test.js`, `test/service.test.js`).
-- The widget (`public/widget.js`) must stay dependency-free, ES5-friendly and must
-  **never** use `innerHTML` for dynamic content — a test enforces this.
+- The widget (`public/widget.js`) must stay dependency-free and must
+  **never** use `innerHTML`. A test enforces this.
+- New widget texts need a translation in every language. A test checks this too.
+- Add attack examples to `evals/attacks.json`. Leave `attacks-heldout.json` alone: it shows how
+  the detector does on attacks it has not seen.
 - Use clear commit messages, e.g. `feat(crawler): …`, `fix(widget): …`, `docs: …`.
 
 ## Regenerating screenshots, demo video and GIF

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "help-center",
+    "siteName": "Acme Help Center",
+    "contentDir": "bots/help-center",
+    "allowedOrigins": ["https://help.example.com"],
+    "crawlUrl": "https://help.example.com",
+    "widget": {
+      "title": "Acme Help",
+      "color": "#0f766e",
+      "theme": "auto",
+      "suggestions": ["How do I reset my password?", "Where is my invoice?"]
+    }
+  }
+]

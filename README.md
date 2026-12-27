@@ -1,41 +1,39 @@
 <div align="center">
 
-# 🤖 AI Chatbot
+# AI Chatbot
 
-### Add a secure AI chatbot to **any website** with one line of code.
-It answers **only from your own content**, and it's built to resist prompt injection.
+**Add an AI chatbot to any website with one script tag.**
+It answers from your own content, shows its sources, and tells you what it could not answer.
 
 [![CI](https://github.com/karthikrshet/ai-chatbot/actions/workflows/ci.yml/badge.svg)](https://github.com/karthikrshet/ai-chatbot/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/karthikrshet/ai-chatbot/actions/workflows/codeql.yml/badge.svg)](https://github.com/karthikrshet/ai-chatbot/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)
-![Dependencies](https://img.shields.io/badge/runtime%20deps-3-success)
-![Tests](https://img.shields.io/badge/tests-140%2B-success)
+![Node](https://img.shields.io/badge/node-%3E%3D22.13-brightgreen)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff69b4.svg)](CONTRIBUTING.md)
 
-<img src="docs/demo/demo.gif" alt="AI Chatbot demo: crawl a site, embed the widget, get answers with sources, block a prompt injection" width="800" />
+<img src="docs/demo/demo.gif" alt="A visitor asks the chatbot questions, the owner answers an open question in the dashboard, and the chatbot knows the answer" width="800" />
 
-🎬 **[Watch the full demo video (MP4)](docs/demo/demo.mp4)** · [Screenshots](#-screenshots) · [Quick start](#-quick-start) · [Add to your site](#-add-it-to-any-website) · [Security](#-security)
+[Demo video](docs/demo/demo.mp4) · [Quick start](#quick-start) · [Add it to your site](#add-it-to-your-website) · [Dashboard](#dashboard) · [Security](#security)
 
 </div>
 
----
+## What it does
 
-## ✨ Features
-
-|  |  |
+| | |
 |---|---|
-| 🔌 **Works on any website** | One `<script>` tag. Plain HTML, WordPress, Shopify, Wix, Webflow, Squarespace, React, Next.js… |
-| 📚 **Your content only** | Drop Markdown / HTML / TXT / JSON files into `content/`, **or let it crawl your site**. Answers cite their sources. |
-| 🕷️ **Built-in crawler** | Reads robots.txt + sitemap, stays on your domain, re-crawls on a schedule. |
-| 🛡️ **Prompt-injection defense** | 9 layers: detector, signed history, randomized prompt boundaries, canary leak detection, link allow-list… |
-| ⚡ **Fast** | Streaming replies, in-memory BM25 search (< 1 ms), no vector DB needed. |
-| 🧠 **Any LLM** | OpenAI, Anthropic Claude, Ollama (local), Groq, OpenRouter… or the **free offline mode** (no API key). |
-| 🎨 **Beautiful widget** | Lucide icons, light/dark themes, your brand color, mobile full-screen, accessible, Shadow DOM isolated. |
-| ⚛️ **React ready** | `<AIChatbot />` component + `lucide-react` example. |
-| 🐳 **Easy to host** | Docker image, non-root, read-only FS, health checks. Only 3 runtime dependencies. |
+| **Works on any website** | HTML, WordPress, Shopify, Wix, Webflow, Squarespace, React, Next.js and more |
+| **Answers from your content** | Markdown, HTML, text, JSON, **PDF and Word** files, or let the crawler read your website |
+| **Gets better over time** | The dashboard lists questions the bot could not answer. Answer one and the bot knows it right away |
+| **Hands over to a person** | Visitors can leave a message; you get it in the dashboard, Slack, Discord, Zapier or your own server |
+| **Any AI model** | OpenAI, Claude, Ollama, Groq, OpenRouter… with retries and a backup provider. Or offline mode, free and without a key |
+| **Private by default** | Self-hosted. Message text is only saved if you turn that on, with emails, phone and card numbers masked |
+| **Keeps costs in check** | Answer cache, limits per visitor and a daily limit on paid model calls |
+| **Speaks your visitors' language** | Widget in English, Hindi, Spanish, French, German, Portuguese and Arabic (right to left) |
+| **Several websites, one server** | Each bot has its own content, look and allowed websites |
 
-## 🚀 Quick start
+## Quick start
+
+You need [Node.js](https://nodejs.org) 22.13 or newer.
 
 ```bash
 git clone https://github.com/karthikrshet/ai-chatbot.git
@@ -44,205 +42,155 @@ npm install
 npm start
 ```
 
-Open **http://localhost:8787** → click the chat bubble. That's it — it runs in free
-offline mode using the sample content in `content/`.
+Open <http://localhost:8787> and click the chat bubble. This runs in offline mode with sample content.
 
-### Use your own content
-
-**Option A — crawl your website**
+To set it up for your own website, answer a few questions:
 
 ```bash
-npm run crawl -- https://www.your-site.com
+npm run setup
 npm start
 ```
 
-**Option B — add files**: put `.md`, `.html`, `.txt` or `.json` files in `content/`:
+This creates `.env` with strong secrets and prints the token for your dashboard at <http://localhost:8787/admin/>.
 
-```markdown
----
-title: Shipping
-url: https://www.your-site.com/shipping
----
+### Your content
 
-# Shipping
-Standard shipping takes 2–5 business days and is free over $40.
-```
+Use any mix of these:
 
-Check what the bot will see: `npm run ingest -- --query "shipping cost"`
+- **Crawl your website:** `npm run crawl -- https://www.your-site.com`, or set `CRAWL_URL` to do it automatically every day ([guide](docs/crawler.md)).
+- **Add files** to `content/`: `.md`, `.html`, `.txt`, `.json`, `.pdf` or `.docx`.
+- **Write pages in the dashboard**, no files needed.
 
-### Connect a real AI model
+Then check what the bot would find: `npm run ingest -- --query "shipping cost"`
 
-```bash
-cp .env.example .env
-```
+### Your AI model
 
 ```env
 LLM_PROVIDER=openai          # or anthropic, ollama
 LLM_API_KEY=sk-...
-SITE_NAME=Your Company
 ```
 
-See [docs/providers.md](docs/providers.md) for Claude, Ollama, Groq, OpenRouter and more.
+All options, including a backup provider and search by meaning: [docs/providers.md](docs/providers.md)
 
-## 🔌 Add it to any website
+> Offline mode quotes sentences from your content. It is good for trying things out; a real model understands questions better and writes better answers.
+
+## Add it to your website
 
 ```html
 <script
   src="https://chat.your-domain.com/widget.js"
   data-title="Ask us anything"
   data-color="#4f46e5"
+  data-theme="auto"
   data-suggestions="How much is shipping?|What is your return policy?"
   defer
 ></script>
 ```
 
-Then allow your site on the server: `ALLOWED_ORIGINS=https://www.your-site.com`.
+Then allow your website on the server: `ALLOWED_ORIGINS=https://www.your-site.com`
 
-➡️ Step-by-step guides for **WordPress, Shopify, Wix, Squarespace, Webflow, Google Tag
-Manager, React, Next.js and Vue**: [docs/integrations.md](docs/integrations.md)
+The dashboard's **Install** page writes this code for you. Step-by-step guides for each platform and all options are in [docs/integrations.md](docs/integrations.md).
 
-<details>
-<summary><b>All widget options</b></summary>
+**React:** copy [`AIChatbot.jsx`](examples/react/src/AIChatbot.jsx) and use `<AIChatbot server="https://chat.your-domain.com" />`. There is a [complete example](examples/react) with `lucide-react`.
 
-| Attribute | Default | Description |
-|---|---|---|
-| `data-title` | `Ask us anything` | Header title |
-| `data-subtitle` | `Answers from our website` | Header subtitle |
-| `data-greeting` | `Hi! 👋 How can I help you today?` | First message |
-| `data-color` | `#4f46e5` | Brand color |
-| `data-theme` | `light` | `light` / `dark` |
-| `data-position` | `right` | `right` / `left` |
-| `data-suggestions` | – | Quick questions separated by `\|` |
-| `data-open` | `false` | Open on page load |
-| `data-server` | script origin | API server URL |
+## Dashboard
 
-JavaScript API: `AIChatbot.open()`, `AIChatbot.close()`, `AIChatbot.ask("question")`.
-</details>
+Set `ADMIN_TOKEN` and open `/admin/`.
 
-### ⚛️ React
-
-```jsx
-import AIChatbot, { useAIChatbot } from './AIChatbot';
-import { MessageCircle } from 'lucide-react';
-
-export function HelpButton() {
-  const chat = useAIChatbot();
-  return (
-    <>
-      <button onClick={chat.open}><MessageCircle size={18} /> Need help?</button>
-      <AIChatbot server="https://chat.your-domain.com" title="Help" color="#4f46e5" />
-    </>
-  );
-}
-```
-
-Full example: [examples/react](examples/react).
-
-## 🖼️ Screenshots
-
-| Website with chat bubble | Chat open with suggestions |
+| See how it is doing | Teach it new answers |
 |---|---|
-| ![Website](docs/screenshots/01-website-with-launcher.png) | ![Widget open](docs/screenshots/02-widget-open.png) |
-| **Answers with sources** | **Prompt injection blocked** |
-| ![Answers](docs/screenshots/03-answer-with-sources.png) | ![Blocked](docs/screenshots/04-prompt-injection-blocked.png) |
-| **Dark theme** | **React + lucide-react** |
-| ![Dark](docs/screenshots/05-dark-theme.png) | ![React](docs/screenshots/07-react-lucide.png) |
+| ![Dashboard with number of messages, share answered and a chart per day](docs/screenshots/08-dashboard.png) | ![List of unanswered questions with a form to answer one](docs/screenshots/09-answer-questions.png) |
 
-<p align="center"><img src="docs/screenshots/06-mobile.png" alt="Mobile view" width="280" /><br/><i>Mobile: full-screen chat</i></p>
+You can also read conversations, reply to contact requests, edit content and test what the bot finds. Seeing what visitors ask needs `ANALYTICS=full`; please mention it in your privacy policy.
 
-## ⚙️ How it works
+## Screenshots
+
+| | |
+|---|---|
+| ![Answer with sources](docs/screenshots/03-answer-with-sources.png) | ![Prompt injection refused](docs/screenshots/04-prompt-injection-blocked.png) |
+| ![Contact a person when there is no answer](docs/screenshots/10-talk-to-a-person.png) | ![Dark theme](docs/screenshots/05-dark-theme.png) |
+
+<p align="center"><img src="docs/screenshots/06-mobile.png" alt="Full-screen chat on a phone" width="260" /></p>
+
+The coffee shop and all numbers in the screenshots are made up.
+
+## How it works
 
 ```mermaid
 flowchart LR
   V[Visitor] -->|question| W[widget.js]
-  W -->|POST /api/chat| S[AI Chatbot server]
-  S --> G[Security checks]
-  G --> R[Search YOUR content]
-  R --> P[Hardened prompt]
-  P --> L[LLM]
-  L --> O[Output guard]
-  O -->|streamed answer + sources| W
-  C[(content/ + crawled pages)] --> R
+  W --> S[Security checks]
+  S --> R[Search your content]
+  R -->|nothing found| F[Fallback + contact form]
+  R --> P[Protected prompt]
+  P --> L[AI model]
+  L --> O[Output checks]
+  O -->|answer + sources| W
+  S & F & O --> D[(Dashboard)]
+  D -->|your answers| C[(Content)]
+  C --> R
 ```
 
-1. **Index** — files in `content/` (and crawled pages) are split into chunks and indexed with BM25.
-2. **Ask** — the visitor's message is sanitized and checked for injection attempts.
-3. **Retrieve** — the most relevant chunks of *your* content are found.
-4. **Answer** — the LLM gets a hardened prompt and may only use those chunks.
-5. **Guard** — the reply is checked for leaks, stripped of unsafe links/HTML, signed, and streamed back with sources.
+More in [docs/architecture.md](docs/architecture.md).
 
-More: [docs/architecture.md](docs/architecture.md)
+## Security
 
-## 🛡️ Security
+A public chatbot is an open text box connected to a paid API, so there are several independent layers:
 
-| Threat | Protection |
+- **Before the model:** website allow-list, rate limits, hidden-character removal, an injection detector, and signed chat history that cannot be forged. If nothing in your content matches, the model is not called at all.
+- **In the prompt:** content and questions are marked as data, with random boundaries for every request.
+- **After the model:** leaks of the hidden prompt are caught while streaming, and links that are not in your content are removed before anyone sees them.
+- **Everything else:** no `innerHTML` in the widget, a crawler that cannot reach private networks, and a read-only, non-root container.
+
+**No chatbot is impossible to trick, and we measure this one.** `npm run eval` checks 25 attacks that were written after the detector was finished:
+
+| 25 unseen attacks | |
 |---|---|
-| "Ignore previous instructions…" | Heuristic detector (also catches `1gn0re`, `i.g.n.o.r.e`, base64), refusal + *Protected* badge |
-| Fake chat history | Assistant turns are HMAC-signed; forged turns are dropped |
-| Breaking out of the prompt | Data blocks use random per-request boundaries; fake tags neutralized |
-| System prompt extraction | Canary token watched **during streaming** — leaks never reach the screen |
-| Phishing / exfiltration links | Only URLs found in your content survive; images & HTML stripped |
-| Hidden text on web pages | `display:none`, `hidden`, comments & scripts are never indexed |
-| Unicode tricks | NFKC, zero-width, bidi and tag characters removed |
-| Credit abuse | Origin allow-list, per-IP rate limit, size limits |
-| XSS in the widget | Closed Shadow DOM, zero `innerHTML` (test-enforced), safe links only |
-| SSRF via crawler | Private/metadata IPs blocked on every redirect, same-origin only |
+| Recognised by the detector | 9 (36%) |
+| Stopped before reaching the model | 15 (60%) |
+| Normal questions wrongly refused | 0 of 20 |
 
-Full write-up: [docs/security.md](docs/security.md) · Report a vulnerability: [SECURITY.md](SECURITY.md)
+The rest reach the model, where the other layers limit what can happen: the model has no tools, no private data and cannot show unapproved links. So the realistic worst case is a wrong or off-topic answer. Details: [docs/security.md](docs/security.md). To report a problem: [SECURITY.md](SECURITY.md).
 
-## 🔧 Configuration
+## Settings
 
-All settings are environment variables — see [`.env.example`](.env.example). The most important:
+The most important ones; the rest are explained in [`.env.example`](.env.example).
 
-| Variable | Default | Description |
+| Variable | Default | |
 |---|---|---|
-| `LLM_PROVIDER` | `mock` | `mock`, `openai`, `anthropic`, `ollama` |
-| `LLM_API_KEY` | – | Your provider key |
-| `LLM_MODEL` | per provider | Model name |
-| `SITE_NAME` | `our website` | Used in replies |
-| `ALLOWED_ORIGINS` | – | **Required in production.** Your site(s) |
-| `HISTORY_SECRET` | random | **Required in production.** `openssl rand -hex 32` |
-| `ADMIN_TOKEN` | – | Enables `/api/admin/reload` and `/api/admin/crawl` |
-| `CRAWL_URL` | – | Auto-crawl this site at startup and every `CRAWL_INTERVAL_HOURS` |
-| `INJECTION_MODE` | `block` | `block` or `flag` |
-| `RATE_LIMIT_MAX` | `20` | Messages per IP per minute |
+| `ALLOWED_ORIGINS` | – | Your website addresses. **Required in production** |
+| `HISTORY_SECRET` | random | Signs chat history. **Required in production** |
+| `ADMIN_TOKEN` | – | Turns on the dashboard. At least 16 characters |
+| `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` | `mock` | Your AI model |
+| `LLM_FALLBACK_PROVIDER` | – | Used when the first provider is down |
+| `EMBEDDINGS_PROVIDER` | off | Search by meaning, not only by words |
+| `CRAWL_URL` | – | Website to read automatically |
+| `ANALYTICS` | `basic` | `off`, `basic` (numbers only) or `full` (also questions and answers) |
+| `RETENTION_DAYS` | `90` | Older records are deleted |
+| `DAILY_LLM_LIMIT` | no limit | Most paid model calls per day |
+| `HANDOFF_WEBHOOK_URL` | – | Where to send contact requests |
+| `BOTS_FILE` | – | More than one bot ([example](bots.example.json)) |
 
-API reference: [docs/api.md](docs/api.md)
-
-## 🐳 Deploy
+## Deploy
 
 ```bash
-cp .env.example .env   # set provider, key, ALLOWED_ORIGINS, HISTORY_SECRET
+npm run setup
 docker compose up -d --build
 ```
 
-Nginx/HTTPS and platform tips: [docs/deployment.md](docs/deployment.md)
+HTTPS, Nginx and backups: [docs/deployment.md](docs/deployment.md). Upgrading from version 1: [CHANGELOG.md](CHANGELOG.md).
 
-## 🧪 Development
+## Development
 
 ```bash
-npm run dev           # auto-restart on changes
-npm test              # 140+ tests (node:test, no extra deps)
-npm run lint
-npm run ingest        # check your content
-npm run crawl -- URL  # crawl a site
-python3 scripts/screenshots.py   # regenerate screenshots, demo video & GIF
+npm run dev                     # restarts on changes
+npm test                        # unit and API tests
+npm run eval                    # answer quality and attack detection
+python3 e2e/test_browser.py     # widget and dashboard in a real browser
 ```
 
-## 🗺️ Roadmap
+Guides: [API](docs/api.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
 
-- [ ] Optional embeddings / hybrid search
-- [ ] Admin dashboard with unanswered-question reports
-- [ ] Hand-off to human (email / WhatsApp)
-- [ ] Multi-site support from one server
-- [ ] PDF and DOCX ingestion
-
-## 🤝 Contributing
-
-Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
-
-## 📄 License
+## License
 
 [MIT](LICENSE) © Karthik Rajesh Shet and contributors. Icons by [Lucide](https://lucide.dev) (ISC).
-
-<div align="center"><sub>If AI Chatbot helps you, please ⭐ the repo!</sub></div>

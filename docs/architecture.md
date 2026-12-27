@@ -26,24 +26,34 @@ flowchart TB
 
 ```
 src/
-  server.js            entry point (config validation, auto-crawl, graceful shutdown)
-  app.js               Express app: routes, headers, CORS, rate limit, errors
-  config.js            env → config, validation
-  chat/service.js      the chat pipeline
-  knowledge/           tokenizer, HTML→text, chunker, BM25 index, file loader
-  security/            sanitize, injection detector, prompt builder, output guard, history signing, CORS
-  llm/                 providers + SSE parser
-  crawler/             crawler, robots.txt, SSRF guard
-public/
-  widget.js            embeddable widget (no dependencies)
-  demo*.html           demo pages
-scripts/               ingest report, crawl CLI, lint, screenshots/video
-examples/react/        React + lucide-react example
-test/                  node:test suite (140+ tests)
+  server.js            starts the server, cleans up old records, schedules crawls
+  app.js               puts the parts together
+  config.js            reads and checks settings
+  routes/              public API, admin API, error responses
+  bots/registry.js     one or more bots, each with its own content and settings
+  chat/                chat pipeline, answer cache, daily budget, small talk
+  knowledge/           file loading (incl. PDF and Word), chunking, keyword and semantic search
+  security/            input cleaning, injection detector, prompt, output checks, history signing, PII masking
+  llm/                 AI providers, retries and failover
+  storage/store.js     SQLite: chat records, contact requests, stored embeddings
+  handoff/             contact requests and webhook
+  crawler/             crawler, robots.txt, private network guard
+public/widget.js       the chat widget, no dependencies
+public/admin/          the dashboard, no build step
+evals/                 questions and attacks for `npm run eval`
+e2e/                   browser test
 ```
 
-## Why BM25 and not embeddings?
-For a website's own content (tens to thousands of pages), keyword retrieval with
-good chunking is fast (sub-millisecond), needs no extra API calls or vector
-database, and keeps your content on your server. The retriever is isolated in
-`src/knowledge/bm25.js`, so swapping in embeddings later is straightforward.
+## Decisions
+
+**Keyword search first, embeddings optional.** For the content of one website, keyword
+search is fast, free and private. Embeddings add search by meaning for those who want it.
+Both rankings are merged by position (reciprocal rank fusion), so their different scores
+never have to be compared.
+
+**SQLite from Node.js.** One file, no database server, no extra dependency. It suits one
+server process. To run several, put them behind a load balancer that keeps each visitor on
+one of them, and note that caches, rate limits and the daily budget are counted per process.
+
+**No model call without content.** If the search finds nothing, the only allowed answer is
+the fallback, so the model is not asked. That saves money and gives attackers less to work with.

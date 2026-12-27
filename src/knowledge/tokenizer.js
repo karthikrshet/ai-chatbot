@@ -6,6 +6,12 @@ const STOPWORDS = new Set(
   where which who why will with would you your yours about also any just more most not no only other some
   such very should may might must shall am been being here hers him his her he she us ours`.split(/\s+/)
 );
+// Function words of other common languages (only ones that are not English words too).
+for (const w of `है हैं हो था थी थे का की के को से में पर और या यह वह ये वे क्या कब कहाँ कौन कैसे कितना कितने कितनी आप मैं हम मेरा मेरी आपका आपकी कर करते करना सकते सकता
+  el los las una unos del por para con que qué cómo cuánto cuánta cuándo dónde es está son su sus
+  le les des du une est sont dans pour avec sur quel quelle quels combien quand où comment vous votre
+  der das den dem ein eine einen ist sind und oder mit für wie viel wann wo ihr ihre ich
+  os uma do da dos das em com são você qual quanto quando onde`.split(/\s+/)) STOPWORDS.add(w);
 
 /**
  * Light suffix stripper (a much smaller cousin of the Porter stemmer).
@@ -26,10 +32,22 @@ function stem(word) {
   for (const [suffix, repl] of rules) {
     if (word.endsWith(suffix) && word.length - suffix.length >= 3) {
       if (suffix === 's' && word.endsWith('ss')) return word;
-      return word.slice(0, -suffix.length) + repl;
+      const base = word.slice(0, -suffix.length) + repl;
+      // shipping -> ship, but keep roll(ing), press(ed), buzz(ing).
+      if ((suffix === 'ing' || suffix === 'ed') && /([bdfgkmnprt])\1$/.test(base)) return base.slice(0, -1);
+      return base;
     }
   }
   return word;
+}
+
+// Scripts written without spaces between words are indexed as character pairs.
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}]/u;
+
+function bigrams(word) {
+  const chars = [...word];
+  if (chars.length < 3) return [word];
+  return chars.slice(0, -1).map((c, i) => c + chars[i + 1]);
 }
 
 /**
@@ -41,10 +59,17 @@ function tokenize(text) {
   const words = String(text)
     .toLowerCase()
     .normalize('NFKC')
-    .split(/[^\p{L}\p{N}]+/u)
+    // Zero-width (non-)joiners only affect rendering in Indic/Persian text.
+    .replace(/[\u200C\u200D]/g, '')
+    // \p{M} keeps vowel signs attached: without it "शिपिंग" falls apart.
+    .split(/[^\p{L}\p{N}\p{M}]+/u)
     .filter(Boolean);
   const out = [];
   for (const w of words) {
+    if (UNSPACED.test(w)) {
+      out.push(...bigrams(w));
+      continue;
+    }
     if (STOPWORDS.has(w)) continue;
     if (w.length === 1 && !/\p{N}/u.test(w)) continue;
     out.push(stem(w));
