@@ -12,6 +12,8 @@ for (const group of ['price pricing cost fee charge', 'delivery shipping postage
   for (const t of terms) SYNONYMS.set(t, terms.filter((other) => other !== t));
 }
 const SYNONYM_WEIGHT = 0.4;
+const HOW_MUCH_WEIGHT = 0.8; // the visitor did ask for a price, just in other words
+const HEADING_BOOST = 2;
 
 /** True when a and b differ by one insert, delete, replace or swap. */
 function withinOneEdit(a, b) {
@@ -44,6 +46,8 @@ class BM25Index {
     const tokens = tokenize(`${doc.title || ''} ${doc.heading || ''} ${doc.text}`);
     const tf = new Map();
     for (const t of tokens) tf.set(t, (tf.get(t) || 0) + 1);
+    // A section's heading says what it is about, so its words count extra.
+    for (const t of tokenize(doc.heading || '')) tf.set(t, tf.get(t) + HEADING_BOOST);
     for (const t of tf.keys()) this.df.set(t, (this.df.get(t) || 0) + 1);
     this.docs.push({ ...doc, tf, length: tokens.length });
     this.totalLength += tokens.length;
@@ -89,7 +93,7 @@ class BM25Index {
       for (const other of SYNONYMS.get(found?.term || word) || []) if (this.df.has(other)) want(other, SYNONYM_WEIGHT);
     }
     if (/\bhow much\b/i.test(query)) {
-      for (const t of tokenize('cost price')) if (this.df.has(t)) want(t, SYNONYM_WEIGHT);
+      for (const t of tokenize('cost price')) if (this.df.has(t)) want(t, HOW_MUCH_WEIGHT);
     }
     const terms = [...weights].map(([term, weight]) => ({ term, weight }));
     if (terms.length === 0) return [];
